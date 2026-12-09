@@ -78,15 +78,15 @@ The current repository includes a **working Phase 1 demo build** with local samp
 
 ## 📸 Screenshots
 
-> Screenshots are not included in this repository yet. Add captures to a `screenshots/` folder and update the paths below.
+> Placeholder screenshots are included in `screenshots/`. Replace them with real app captures (PNG/JPG) when available.
 
 | Home | Explore | Property Details |
 |---|---|---|
-| ![Home](./screenshots/home.png) | ![Explore](./screenshots/explore.png) | ![Property Details](./screenshots/property-details.png) |
+| ![Home](./screenshots/home.svg) | ![Explore](./screenshots/explore.svg) | ![Property Details](./screenshots/property-details.svg) |
 
 | Saved Homes | Visits | Profile |
 |---|---|---|
-| ![Favorites](./screenshots/favorites.png) | ![Appointments](./screenshots/appointments.png) | ![Profile](./screenshots/profile.png) |
+| ![Saved Homes](./screenshots/favorites.svg) | ![Visits](./screenshots/appointments.svg) | ![Profile](./screenshots/profile.svg) |
 
 ## 🧰 Tech Stack
 
