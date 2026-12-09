@@ -13,7 +13,7 @@ A modern real estate marketplace mobile app for discovering, listing, and managi
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F4C542.svg)](./LICENSE)
 
-[Overview](#-overview) • [Features](#-features) • [Screenshots](#-screenshots) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [Supabase](#-supabase-configuration) • [Roadmap](#-roadmap)
+[Overview](#-overview) • [Features](#-features) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [Supabase](#-supabase-configuration) • [Roadmap](#-roadmap)
 
 </div>
 
@@ -75,18 +75,6 @@ The current repository includes a **working Phase 1 demo build** with local samp
 - [ ] Real Supabase Auth/session persistence (planned).
 - [ ] Real DB/Storage CRUD integration (planned).
 - [ ] Push notifications (planned).
-
-## 📸 Screenshots
-
-> Placeholder screenshots are included in `screenshots/`. Replace them with real app captures (PNG/JPG) when available.
-
-| Home | Explore | Property Details |
-|---|---|---|
-| ![Home](./screenshots/home.svg) | ![Explore](./screenshots/explore.svg) | ![Property Details](./screenshots/property-details.svg) |
-
-| Saved Homes | Visits | Profile |
-|---|---|---|
-| ![Saved Homes](./screenshots/favorites.svg) | ![Visits](./screenshots/appointments.svg) | ![Profile](./screenshots/profile.svg) |
 
 ## 🧰 Tech Stack
 
