@@ -273,12 +273,6 @@ npm run lint
 
 This repository includes an [MIT License](./LICENSE) file. Review and update the copyright holder in `LICENSE` to match your project ownership before publishing.
 
-## 👤 Author
-
-- **Developer:** Your Name
-- **GitHub:** [your-github-username](https://github.com/your-github-username)
-- **LinkedIn:** [Your LinkedIn Profile](https://www.linkedin.com/in/your-linkedin-profile)
-
 ---
 
 <div align="center">
