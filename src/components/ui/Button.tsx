@@ -14,13 +14,16 @@ interface Props {
   icon?: React.ReactNode;
   style?: ViewStyle;
   fullWidth?: boolean;
+  accessibilityLabel?: string;
 }
 
-export function Button({ label, onPress, variant = 'primary', size = 'lg', loading, disabled, icon, style, fullWidth }: Props) {
+export function Button({ label, onPress, variant = 'primary', size = 'lg', loading, disabled, icon, style, fullWidth, accessibilityLabel }: Props) {
   const isDisabled = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || label}
+      accessibilityState={{ disabled: isDisabled, busy: !!loading }}
       onPress={onPress}
       disabled={isDisabled}
       style={({ pressed }) => [

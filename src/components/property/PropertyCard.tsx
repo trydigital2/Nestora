@@ -25,9 +25,14 @@ export function PropertyCard({ property, onPress, compact }: Props) {
           <Text style={styles.badgeText}>For {property.listingType === 'sale' ? 'Sale' : 'Rent'}</Text>
         </View>
         <Pressable
-          onPress={() => toggleFavorite(property.id)}
+          onPress={(e) => {
+            e.stopPropagation();
+            toggleFavorite(property.id);
+          }}
           hitSlop={8}
           style={styles.favBtn}
+          accessibilityRole="button"
+          accessibilityLabel={liked ? 'Remove from saved homes' : 'Save home'}
         >
           <Heart size={18} color={liked ? '#D96C6C' : Colors.light.primary} fill={liked ? '#D96C6C' : 'transparent'} />
         </Pressable>

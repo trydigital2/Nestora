@@ -20,9 +20,13 @@ export default function Register() {
 
   const pickRole = (r: 'buyer' | 'agent') => { setRole(r); setValue('role', r, { shouldValidate: true }); };
 
-  const onSubmit = async (_values: RegisterValues) => {
+  const onSubmit = async (values: RegisterValues) => {
     await new Promise((r) => setTimeout(r, 800));
-    signInDemo(role);
+    signInDemo(role, {
+      fullName: values.fullName.trim(),
+      email: values.email.trim(),
+      phone: values.phone.trim(),
+    });
     router.replace((role === 'agent' ? '/(agent)' : '/(buyer)') as any);
   };
 

@@ -22,18 +22,16 @@ export default function Login() {
   const onSubmit = async (values: LoginValues) => {
     setServerError('');
     await new Promise((r) => setTimeout(r, 700));
-    // Demo auth: accept known demo accounts, otherwise guide user.
+    // Demo auth: known accounts map to roles; unknown emails fall back to buyer demo.
     const map: Record<string, 'buyer' | 'agent' | 'admin'> = {
       'alex@example.com': 'buyer',
       'sophia@nestora.com': 'agent',
       'admin@nestora.com': 'admin',
     };
-    const role = map[values.email.toLowerCase()];
-    if (!role) {
-      setServerError('No live backend is connected yet. Use a demo account or tap a demo role on the welcome screen.');
-      return;
-    }
-    signInDemo(role);
+    const email = values.email.trim().toLowerCase();
+    const role = map[email] ?? 'buyer';
+    const demoLabel = role === 'agent' ? 'Agent' : role === 'admin' ? 'Admin' : 'Buyer';
+    signInDemo(role, { email: values.email.trim(), fullName: values.email.trim().split('@')[0] || demoLabel });
     router.replace((role === 'agent' ? '/(agent)' : role === 'admin' ? '/(admin)' : '/(buyer)') as any);
   };
 
@@ -75,7 +73,7 @@ export default function Login() {
         <Text style={styles.demoText}>Buyer: alex@example.com</Text>
         <Text style={styles.demoText}>Agent: sophia@nestora.com</Text>
         <Text style={styles.demoText}>Admin: admin@nestora.com</Text>
-        <Text style={styles.demoHint}>Any password (6+ chars) works in demo mode.</Text>
+        <Text style={styles.demoHint}>Any email/password (6+ chars) works in demo mode.</Text>
       </View>
 
       <View style={styles.footerRow}>

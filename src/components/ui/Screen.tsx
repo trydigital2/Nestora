@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { Colors, Spacing } from '@/constants/theme';
 
 interface Props {
@@ -9,13 +9,14 @@ interface Props {
   style?: ViewStyle;
   contentStyle?: ViewStyle;
   background?: string;
+  edges?: Edge[];
 }
 
-export function Screen({ children, scroll, padded = true, style, contentStyle, background = Colors.light.background }: Props) {
+export function Screen({ children, scroll, padded = true, style, contentStyle, background = Colors.light.background, edges = ['top', 'left', 'right'] }: Props) {
   const insets = useSafeAreaInsets();
   if (scroll) {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: background }, style]} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: background }, style]} edges={edges}>
         <ScrollView
           contentContainerStyle={[
             { paddingHorizontal: padded ? Spacing.xl : 0, paddingBottom: insets.bottom + Spacing.xl, paddingTop: Spacing.sm },
@@ -30,7 +31,7 @@ export function Screen({ children, scroll, padded = true, style, contentStyle, b
     );
   }
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: background }, style]} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: background }, style]} edges={edges}>
       <View style={[styles.inner, padded && { paddingHorizontal: Spacing.xl }, { paddingBottom: insets.bottom }, contentStyle]}>{children}</View>
     </SafeAreaView>
   );

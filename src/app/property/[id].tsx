@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
-import { Alert, Dimensions, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Dimensions, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Heart, Share2, MapPin, BedDouble, Bath, Maximize, Phone, MessageCircle, CalendarDays, CheckCircle2 } from 'lucide-react-native';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
@@ -71,6 +71,20 @@ export default function PropertyDetails() {
     router.push('/(buyer)/appointments' as any);
   };
 
+  const onCallAgent = async () => {
+    if (!property.agentPhone) {
+      Alert.alert('Call agent', 'No phone number is available for this agent.');
+      return;
+    }
+    const url = `tel:${property.agentPhone.replace(/[^\d+]/g, '')}`;
+    const supported = await Linking.canOpenURL(url);
+    if (!supported) {
+      Alert.alert('Call agent', property.agentPhone);
+      return;
+    }
+    await Linking.openURL(url);
+  };
+
   return (
     <View style={styles.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
@@ -134,7 +148,7 @@ export default function PropertyDetails() {
                 <Text style={styles.agentName}>{property.agentName}</Text>
                 <Text style={styles.agentRole}>Property Agent</Text>
               </View>
-              <Pressable style={styles.agentAction} onPress={() => Alert.alert('Call agent', property.agentPhone || 'No phone available')}>
+              <Pressable style={styles.agentAction} onPress={onCallAgent}>
                 <Phone size={18} color={Colors.light.primary} />
               </Pressable>
               <Pressable style={styles.agentAction} onPress={onInquiry}>

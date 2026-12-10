@@ -38,6 +38,14 @@ export default function Explore() {
   }, [properties, mode, type, minBeds, query, sort]);
 
   const applyMode = (m: 'all' | 'sale' | 'rent') => { setMode(m); setSearch({ mode: m }); };
+  const clearFilters = () => {
+    setQuery('');
+    setMode('all');
+    setType('all');
+    setMinBeds(0);
+    setSort('newest');
+    setSearch({ query: '', mode: 'all' });
+  };
 
   return (
     <Screen padded={false}>
@@ -99,7 +107,7 @@ export default function Explore() {
                 ))}
               </View>
             </View>
-            <Pressable style={styles.clearRow} onPress={() => { setQuery(''); setMode('all'); setType('all'); setMinBeds(0); setSort('newest'); setSearch({ query: '', mode: 'all' }); }}>
+            <Pressable style={styles.clearRow} onPress={clearFilters}>
               <X size={14} color={Colors.light.textSecondary} /><Text style={styles.clearText}>Clear filters</Text>
             </Pressable>
           </View>
@@ -117,7 +125,7 @@ export default function Explore() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}` as any)} />}
-        ListEmptyComponent={<EmptyState title="No properties found" message="Try adjusting your filters or search in a different area." actionLabel="Clear filters" onAction={() => { setQuery(''); setMode('all'); setType('all'); setMinBeds(0); }} />}
+        ListEmptyComponent={<EmptyState title="No properties found" message="Try adjusting your filters or search in a different area." actionLabel="Clear filters" onAction={clearFilters} />}
       />
     </Screen>
   );

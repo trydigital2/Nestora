@@ -9,7 +9,7 @@ interface AppState {
   inquiries: Inquiry[];
   appointments: Appointment[];
   search: { query: string; mode: 'all' | 'sale' | 'rent'; city: string };
-  signInDemo: (role: Role) => void;
+  signInDemo: (role: Role, overrides?: Partial<Profile>) => void;
   signOut: () => void;
   completeOnboarding: () => void;
   toggleFavorite: (propertyId: string) => void;
@@ -34,7 +34,14 @@ export const useAppStore = create<AppState>((set) => ({
   inquiries: mockInquiries,
   appointments: mockAppointments,
   search: { query: '', mode: 'all', city: 'All locations' },
-  signInDemo: (role) => set({ session: { user: demoUsers[role], isAuthenticated: true, hasOnboarded: true } }),
+  signInDemo: (role, overrides) =>
+    set({
+      session: {
+        user: { ...demoUsers[role], ...overrides, role },
+        isAuthenticated: true,
+        hasOnboarded: true,
+      },
+    }),
   signOut: () => set({ session: { user: null, isAuthenticated: false, hasOnboarded: true } }),
   completeOnboarding: () => set((s) => ({ session: { ...s.session, hasOnboarded: true } })),
   toggleFavorite: (propertyId) =>

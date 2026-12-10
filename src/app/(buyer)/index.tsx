@@ -33,6 +33,14 @@ export default function BuyerHome() {
     router.push('/(buyer)/explore' as any);
   };
 
+  const selectCategory = (value: string) => {
+    setCategory(value);
+    if (value !== 'All') {
+      setSearch({ mode, query: value === 'Townhouse' ? 'townhouse' : value.toLowerCase() });
+      router.push('/(buyer)/explore' as any);
+    }
+  };
+
   return (
     <Screen scroll contentStyle={{ paddingHorizontal: 0 }}>
       <View style={styles.pad}>
@@ -62,7 +70,7 @@ export default function BuyerHome() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
         {categories.map((c) => (
-          <Pressable key={c} onPress={() => setCategory(c)} style={[styles.chip, category === c && styles.chipActive]}>
+          <Pressable key={c} onPress={() => selectCategory(c)} style={[styles.chip, category === c && styles.chipActive]}>
             <Text style={[styles.chipText, category === c && styles.chipTextActive]}>{c}</Text>
           </Pressable>
         ))}
