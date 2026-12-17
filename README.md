@@ -186,7 +186,7 @@ npm run android       # Start on Android
 npm run ios           # Start on iOS
 npm run web           # Start on web
 npm run lint          # Run Expo lint
-npx tsc --noEmit      # TypeScript check
+npm run typecheck     # TypeScript check
 ```
 
 ## 🔐 Environment Variables
