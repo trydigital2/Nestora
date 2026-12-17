@@ -50,7 +50,9 @@ export default function BuyerHome() {
             <Text style={styles.name}>{user?.fullName?.split(' ')[0] || 'there'}</Text>
             <View style={styles.locationRow}><MapPin size={14} color={Colors.light.textSecondary} /><Text style={styles.location}>San Francisco, CA</Text><ChevronDown size={14} color={Colors.light.textSecondary} /></View>
           </View>
-          <IconBadge onPress={() => {}}><Bell size={20} color={Colors.light.primary} /></IconBadge>
+          <IconBadge onPress={() => router.push('/(buyer)/appointments' as any)} accessibilityLabel="Open visits">
+            <Bell size={20} color={Colors.light.primary} />
+          </IconBadge>
         </View>
 
         <Pressable style={styles.searchBar} onPress={openExplore}>
