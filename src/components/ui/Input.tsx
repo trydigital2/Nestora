@@ -30,7 +30,13 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           {...props}
         />
         {isPassword ? (
-          <Pressable onPress={() => setHidden((v) => !v)} hitSlop={8} style={styles.iconBtn}>
+          <Pressable
+            onPress={() => setHidden((v) => !v)}
+            hitSlop={8}
+            style={styles.iconBtn}
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+          >
             {hidden ? <EyeOff size={18} color={Colors.light.textSecondary} /> : <Eye size={18} color={Colors.light.textSecondary} />}
           </Pressable>
         ) : rightIcon ? (

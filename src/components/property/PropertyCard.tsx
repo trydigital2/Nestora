@@ -33,6 +33,7 @@ export function PropertyCard({ property, onPress, compact }: Props) {
           style={styles.favBtn}
           accessibilityRole="button"
           accessibilityLabel={liked ? 'Remove from saved homes' : 'Save home'}
+          accessibilityState={{ selected: liked }}
         >
           <Heart size={18} color={liked ? '#D96C6C' : Colors.light.primary} fill={liked ? '#D96C6C' : 'transparent'} />
         </Pressable>
