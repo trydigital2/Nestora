@@ -62,14 +62,26 @@ export default function Explore() {
               containerStyle={{ flex: 1 }}
             />
           </View>
-          <Pressable style={[styles.filterBtn, showFilters && styles.filterBtnActive]} onPress={() => setShowFilters((v) => !v)}>
+          <Pressable
+            style={[styles.filterBtn, showFilters && styles.filterBtnActive]}
+            onPress={() => setShowFilters((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={showFilters ? 'Hide filters' : 'Show filters'}
+            accessibilityState={{ expanded: showFilters }}
+          >
             <SlidersHorizontal size={18} color={showFilters ? '#fff' : Colors.light.primary} />
           </Pressable>
         </View>
 
         <View style={styles.segment}>
           {(['all', 'sale', 'rent'] as const).map((m) => (
-            <Pressable key={m} onPress={() => applyMode(m)} style={[styles.segmentItem, mode === m && styles.segmentItemActive]}>
+            <Pressable
+              key={m}
+              onPress={() => applyMode(m)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: mode === m }}
+              style={[styles.segmentItem, mode === m && styles.segmentItemActive]}
+            >
               <Text style={[styles.segmentText, mode === m && styles.segmentTextActive]}>{m === 'all' ? 'All' : m === 'sale' ? 'Buy' : 'Rent'}</Text>
             </Pressable>
           ))}
@@ -107,7 +119,7 @@ export default function Explore() {
                 ))}
               </View>
             </View>
-            <Pressable style={styles.clearRow} onPress={clearFilters}>
+            <Pressable style={styles.clearRow} onPress={clearFilters} accessibilityRole="button" accessibilityLabel="Clear filters">
               <X size={14} color={Colors.light.textSecondary} /><Text style={styles.clearText}>Clear filters</Text>
             </Pressable>
           </View>
