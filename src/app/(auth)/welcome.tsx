@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Building2, ShieldCheck } from 'lucide-react-native';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
@@ -58,7 +58,9 @@ export default function Welcome() {
 
 function DemoPill({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Text onPress={onPress} style={styles.demoPill}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${label.toLowerCase()} demo`} style={({ pressed }) => [styles.demoPill, pressed && styles.demoPillPressed]}>
+      <Text style={styles.demoPillText}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -84,10 +86,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: Radius.pill,
     backgroundColor: '#E8ECE8',
+  },
+  demoPillPressed: { opacity: 0.85 },
+  demoPillText: {
     color: Colors.light.primary,
     fontWeight: '700',
     fontSize: 13,
-    overflow: 'hidden',
   },
   noteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   note: { ...Typography.caption, color: Colors.light.textSecondary },
