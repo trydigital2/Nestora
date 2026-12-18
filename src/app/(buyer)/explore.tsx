@@ -93,7 +93,7 @@ export default function Explore() {
               <Text style={styles.filterLabel}>Property type</Text>
               <View style={styles.chips}>
                 {types.map((t) => (
-                  <Pressable key={t} onPress={() => setType(t)} style={[styles.chip, type === t && styles.chipActive]}>
+                  <Pressable key={t} onPress={() => setType(t)} accessibilityRole="button" accessibilityState={{ selected: type === t }} style={[styles.chip, type === t && styles.chipActive]}>
                     <Text style={[styles.chipText, type === t && styles.chipTextActive]}>{t === 'all' ? 'Any' : t}</Text>
                   </Pressable>
                 ))}
@@ -103,7 +103,7 @@ export default function Explore() {
               <Text style={styles.filterLabel}>Minimum bedrooms</Text>
               <View style={styles.chips}>
                 {[0, 1, 2, 3, 4].map((n) => (
-                  <Pressable key={n} onPress={() => setMinBeds(n)} style={[styles.chip, minBeds === n && styles.chipActive]}>
+                  <Pressable key={n} onPress={() => setMinBeds(n)} accessibilityRole="button" accessibilityState={{ selected: minBeds === n }} style={[styles.chip, minBeds === n && styles.chipActive]}>
                     <Text style={[styles.chipText, minBeds === n && styles.chipTextActive]}>{n === 0 ? 'Any' : `${n}+`}</Text>
                   </Pressable>
                 ))}
@@ -113,7 +113,7 @@ export default function Explore() {
               <Text style={styles.filterLabel}>Sort by</Text>
               <View style={styles.chips}>
                 {([['newest', 'Newest'], ['price_low', 'Price: low'], ['price_high', 'Price: high']] as const).map(([v, l]) => (
-                  <Pressable key={v} onPress={() => setSort(v)} style={[styles.chip, sort === v && styles.chipActive]}>
+                  <Pressable key={v} onPress={() => setSort(v)} accessibilityRole="button" accessibilityState={{ selected: sort === v }} style={[styles.chip, sort === v && styles.chipActive]}>
                     <Text style={[styles.chipText, sort === v && styles.chipTextActive]}>{l}</Text>
                   </Pressable>
                 ))}
@@ -136,7 +136,7 @@ export default function Explore() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}` as any)} />}
+        renderItem={({ item }) => <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}` as import('expo-router').Href)} />}
         ListEmptyComponent={<EmptyState title="No properties found" message="Try adjusting your filters or search in a different area." actionLabel="Clear filters" onAction={clearFilters} />}
       />
     </Screen>

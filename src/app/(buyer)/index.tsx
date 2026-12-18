@@ -30,14 +30,14 @@ export default function BuyerHome() {
 
   const openExplore = () => {
     setSearch({ mode, query: '' });
-    router.push('/(buyer)/explore' as any);
+    router.push('/(buyer)/explore' as import('expo-router').Href);
   };
 
   const selectCategory = (value: string) => {
     setCategory(value);
     if (value !== 'All') {
       setSearch({ mode, query: value === 'Townhouse' ? 'townhouse' : value.toLowerCase() });
-      router.push('/(buyer)/explore' as any);
+      router.push('/(buyer)/explore' as import('expo-router').Href);
     }
   };
 
@@ -50,7 +50,7 @@ export default function BuyerHome() {
             <Text style={styles.name}>{user?.fullName?.split(' ')[0] || 'there'}</Text>
             <View style={styles.locationRow}><MapPin size={14} color={Colors.light.textSecondary} /><Text style={styles.location}>San Francisco, CA</Text><ChevronDown size={14} color={Colors.light.textSecondary} /></View>
           </View>
-          <IconBadge onPress={() => router.push('/(buyer)/appointments' as any)} accessibilityLabel="Open visits">
+          <IconBadge onPress={() => router.push('/(buyer)/appointments' as import('expo-router').Href)} accessibilityLabel="Open visits">
             <Bell size={20} color={Colors.light.primary} />
           </IconBadge>
         </View>
@@ -72,7 +72,7 @@ export default function BuyerHome() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
         {categories.map((c) => (
-          <Pressable key={c} onPress={() => selectCategory(c)} style={[styles.chip, category === c && styles.chipActive]}>
+          <Pressable key={c} onPress={() => selectCategory(c)} accessibilityRole="button" accessibilityState={{ selected: category === c }} style={[styles.chip, category === c && styles.chipActive]}>
             <Text style={[styles.chipText, category === c && styles.chipTextActive]}>{c}</Text>
           </Pressable>
         ))}
@@ -87,18 +87,18 @@ export default function BuyerHome() {
         showsHorizontalScrollIndicator={false}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.hList}
-        renderItem={({ item }) => <PropertyCard property={item} compact onPress={() => router.push(`/property/${item.id}` as any)} />}
+        renderItem={({ item }) => <PropertyCard property={item} compact onPress={() => router.push(`/property/${item.id}` as import('expo-router').Href)} />}
       />
 
       <View style={[styles.pad, { marginTop: Spacing.xl, gap: Spacing.lg }]}>
         <SectionHeader title="Recommended for you" subtitle="Based on popular picks in your area" />
         <View style={styles.gridGap}>
-          {recommended.map((p) => <PropertyCard key={p.id} property={p} onPress={() => router.push(`/property/${p.id}` as any)} />)}
+          {recommended.map((p) => <PropertyCard key={p.id} property={p} onPress={() => router.push(`/property/${p.id}` as import('expo-router').Href)} />)}
         </View>
 
         <SectionHeader title="Recently added" subtitle="Fresh listings on Nestora" action="Explore" onAction={openExplore} />
         <View style={styles.gridGap}>
-          {recent.map((p) => <PropertyCard key={`r-${p.id}`} property={p} onPress={() => router.push(`/property/${p.id}` as any)} />)}
+          {recent.map((p) => <PropertyCard key={`r-${p.id}`} property={p} onPress={() => router.push(`/property/${p.id}` as import('expo-router').Href)} />)}
         </View>
       </View>
     </Screen>
