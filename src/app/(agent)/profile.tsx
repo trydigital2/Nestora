@@ -21,10 +21,10 @@ export default function AgentProfile() {
         </View>
       </View>
       <View style={styles.group}>
-        <Pressable style={styles.row} onPress={() => { useAppStore.getState().signInDemo('buyer'); router.replace('/(buyer)' as any); }}><Building2 size={18} color={Colors.light.primary} /><Text style={styles.rowText}>Switch to buyer demo</Text></Pressable>
-        <Pressable style={styles.row} onPress={() => { useAppStore.getState().signInDemo('admin'); router.replace('/(admin)' as any); }}><UserCircle2 size={18} color={Colors.light.primary} /><Text style={styles.rowText}>Switch to admin demo</Text></Pressable>
+        <Pressable style={styles.row} accessibilityRole="button" onPress={() => { useAppStore.getState().signInDemo('buyer'); router.replace('/(buyer)' as import('expo-router').Href); }}><Building2 size={18} color={Colors.light.primary} /><Text style={styles.rowText}>Switch to buyer demo</Text></Pressable>
+        <Pressable style={styles.row} accessibilityRole="button" onPress={() => { useAppStore.getState().signInDemo('admin'); router.replace('/(admin)' as import('expo-router').Href); }}><UserCircle2 size={18} color={Colors.light.primary} /><Text style={styles.rowText}>Switch to admin demo</Text></Pressable>
       </View>
-      <Pressable style={styles.logout} onPress={() => Alert.alert('Sign out', 'Sign out of Nestora?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); router.replace('/(auth)/welcome' as any); } }])}>
+      <Pressable style={styles.logout} accessibilityRole="button" accessibilityLabel="Sign out" onPress={() => Alert.alert('Sign out', 'Sign out of Nestora?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); router.replace('/(auth)/welcome' as import('expo-router').Href); } }])}>
         <LogOut size={18} color={Colors.light.danger} /><Text style={styles.logoutText}>Sign out</Text>
       </Pressable>
     </Screen>

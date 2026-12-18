@@ -14,7 +14,7 @@ export default function BuyerProfile() {
   const logout = () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); router.replace('/(auth)/welcome' as any); } },
+      { text: 'Sign out', style: 'destructive', onPress: () => { signOut(); router.replace('/(auth)/welcome' as import('expo-router').Href); } },
     ]);
   };
 
@@ -34,18 +34,18 @@ export default function BuyerProfile() {
       </View>
 
       <View style={styles.group}>
-        <Row icon={<Heart size={18} color={Colors.light.primary} />} label="Saved homes" onPress={() => router.push('/(buyer)/favorites' as any)} />
-        <Row icon={<CalendarDays size={18} color={Colors.light.primary} />} label="My visits" onPress={() => router.push('/(buyer)/appointments' as any)} />
+        <Row icon={<Heart size={18} color={Colors.light.primary} />} label="Saved homes" onPress={() => router.push('/(buyer)/favorites' as import('expo-router').Href)} />
+        <Row icon={<CalendarDays size={18} color={Colors.light.primary} />} label="My visits" onPress={() => router.push('/(buyer)/appointments' as import('expo-router').Href)} />
         <Row icon={<Bell size={18} color={Colors.light.primary} />} label="Notifications" onPress={() => Alert.alert('Notifications', 'Notification preferences will be available when backend notifications are enabled.')} />
       </View>
 
       <View style={styles.group}>
         <Row icon={<Settings size={18} color={Colors.light.primary} />} label="Settings" onPress={() => Alert.alert('Settings', 'Account settings are coming next.')} />
         <Row icon={<HelpCircle size={18} color={Colors.light.primary} />} label="Help & support" onPress={() => Alert.alert('Help & support', 'Contact support@nestora.app (demo).')} />
-        <Row icon={<Building2 size={18} color={Colors.light.primary} />} label="Switch to agent demo" onPress={() => { useAppStore.getState().signInDemo('agent'); router.replace('/(agent)' as any); }} />
+        <Row icon={<Building2 size={18} color={Colors.light.primary} />} label="Switch to agent demo" onPress={() => { useAppStore.getState().signInDemo('agent'); router.replace('/(agent)' as import('expo-router').Href); }} />
       </View>
 
-      <Pressable style={styles.logout} onPress={logout}>
+      <Pressable style={styles.logout} onPress={logout} accessibilityRole="button" accessibilityLabel="Sign out">
         <LogOut size={18} color={Colors.light.danger} />
         <Text style={styles.logoutText}>Sign out</Text>
       </Pressable>
@@ -56,7 +56,7 @@ export default function BuyerProfile() {
 
 function Row({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
   return (
-    <Pressable style={styles.row} onPress={onPress}>
+    <Pressable style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <View style={styles.rowIcon}>{icon}</View>
       <Text style={styles.rowLabel}>{label}</Text>
       <ChevronRight size={18} color={Colors.light.textSecondary} />

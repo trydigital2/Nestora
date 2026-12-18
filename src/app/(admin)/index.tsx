@@ -26,7 +26,7 @@ export default function AdminDashboard() {
           <Text style={styles.title}>Platform overview</Text>
           <Text style={styles.subtitle}>Moderate listings and monitor activity.</Text>
         </View>
-        <Pressable onPress={() => { signOut(); router.replace('/(auth)/welcome' as any); }} style={styles.logoutBtn}><LogOut size={18} color={Colors.light.text} /></Pressable>
+        <Pressable onPress={() => { signOut(); router.replace('/(auth)/welcome' as import('expo-router').Href); }} style={styles.logoutBtn} accessibilityRole="button" accessibilityLabel="Sign out"><LogOut size={18} color={Colors.light.text} /></Pressable>
       </View>
 
       <View style={styles.stats}>
@@ -48,8 +48,8 @@ export default function AdminDashboard() {
               <Text style={styles.cardMeta}>{item.city}, {item.state} · {item.agentName}</Text>
             </View>
             <View style={styles.actions}>
-              <Pressable style={[styles.iconBtn, styles.approve]} onPress={() => setStatus(item.id, 'approved')}><Check size={16} color="#fff" /></Pressable>
-              <Pressable style={[styles.iconBtn, styles.reject]} onPress={() => setStatus(item.id, 'rejected')}><X size={16} color="#fff" /></Pressable>
+              <Pressable style={[styles.iconBtn, styles.approve]} onPress={() => setStatus(item.id, 'approved')} accessibilityRole="button" accessibilityLabel={`Approve ${item.title}`}><Check size={16} color="#fff" /></Pressable>
+              <Pressable style={[styles.iconBtn, styles.reject]} onPress={() => setStatus(item.id, 'rejected')} accessibilityRole="button" accessibilityLabel={`Reject ${item.title}`}><X size={16} color="#fff" /></Pressable>
             </View>
           </View>
         )}
