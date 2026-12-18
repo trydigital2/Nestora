@@ -35,7 +35,7 @@ export default function PropertyDetails() {
   };
 
   const onInquiry = () => {
-    if (!user) { router.push('/(auth)/login' as any); return; }
+    if (!user) { router.push('/(auth)/login' as import('expo-router').Href); return; }
     addInquiry({
       propertyId: property.id,
       propertyTitle: property.title,
@@ -51,7 +51,7 @@ export default function PropertyDetails() {
   };
 
   const onSchedule = () => {
-    if (!user) { router.push('/(auth)/login' as any); return; }
+    if (!user) { router.push('/(auth)/login' as import('expo-router').Href); return; }
     const when = new Date();
     when.setDate(when.getDate() + 3);
     when.setHours(11, 0, 0, 0);
@@ -68,7 +68,7 @@ export default function PropertyDetails() {
       note: 'Property tour request from app.',
     });
     Alert.alert('Visit requested', 'Your visit request was created. See it in the Visits tab.');
-    router.push('/(buyer)/appointments' as any);
+    router.push('/(buyer)/appointments' as import('expo-router').Href);
   };
 
   const onCallAgent = async () => {
@@ -160,7 +160,7 @@ export default function PropertyDetails() {
           {similar.length ? (
             <Section title="Similar properties">
               <View style={{ gap: Spacing.lg }}>
-                {similar.map((p) => <PropertyCard key={p.id} property={p} onPress={() => router.push(`/property/${p.id}` as any)} />)}
+                {similar.map((p) => <PropertyCard key={p.id} property={p} onPress={() => router.push(`/property/${p.id}` as import('expo-router').Href)} />)}
               </View>
             </Section>
           ) : null}

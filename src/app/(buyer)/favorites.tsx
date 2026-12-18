@@ -22,8 +22,8 @@ export default function Favorites() {
         data={saved}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}` as any)} />}
-        ListEmptyComponent={<EmptyState icon={<Heart size={28} color={Colors.light.primary} />} title="No saved properties yet" message="Tap the heart on any home to keep it here for later." actionLabel="Explore homes" onAction={() => router.push('/(buyer)/explore' as any)} />}
+        renderItem={({ item }) => <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}` as import('expo-router').Href)} />}
+        ListEmptyComponent={<EmptyState icon={<Heart size={28} color={Colors.light.primary} />} title="No saved properties yet" message="Tap the heart on any home to keep it here for later." actionLabel="Explore homes" onAction={() => router.push('/(buyer)/explore' as import('expo-router').Href)} />}
       />
     </Screen>
   );

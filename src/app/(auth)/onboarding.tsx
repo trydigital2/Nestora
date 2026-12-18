@@ -36,7 +36,7 @@ export default function Onboarding() {
 
   const finish = () => {
     completeOnboarding();
-    router.replace('/(auth)/welcome' as any);
+    router.replace('/(auth)/welcome' as import('expo-router').Href);
   };
 
   const next = () => {

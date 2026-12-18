@@ -35,7 +35,7 @@ export default function ForgotPassword() {
           <View style={styles.successIcon}><CheckCircle2 size={26} color={Colors.light.primary} /></View>
           <Text style={styles.successTitle}>Check your inbox</Text>
           <Text style={styles.successText}>If an account exists for this email, a reset link will be sent. In this demo build, no email is dispatched.</Text>
-          <Button label="Back to sign in" onPress={() => router.replace('/(auth)/login' as any)} fullWidth style={{ marginTop: Spacing.md }} />
+          <Button label="Back to sign in" onPress={() => router.replace('/(auth)/login' as import('expo-router').Href)} fullWidth style={{ marginTop: Spacing.md }} />
         </View>
       ) : (
         <View style={styles.form}>
