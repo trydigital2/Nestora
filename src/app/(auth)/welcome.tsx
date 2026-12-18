@@ -12,9 +12,9 @@ export default function Welcome() {
 
   const demo = (role: 'buyer' | 'agent' | 'admin') => {
     signInDemo(role);
-    if (role === 'agent') router.replace('/(agent)' as any);
-    else if (role === 'admin') router.replace('/(admin)' as any);
-    else router.replace('/(buyer)' as any);
+    if (role === 'agent') router.replace('/(agent)' as import('expo-router').Href);
+    else if (role === 'admin') router.replace('/(admin)' as import('expo-router').Href);
+    else router.replace('/(buyer)' as import('expo-router').Href);
   };
 
   return (
@@ -34,8 +34,8 @@ export default function Welcome() {
         </View>
 
         <View style={styles.card}>
-          <Button label="Sign in" onPress={() => router.push('/(auth)/login' as any)} fullWidth />
-          <Button label="Create account" onPress={() => router.push('/(auth)/register' as any)} variant="outline" fullWidth />
+          <Button label="Sign in" onPress={() => router.push('/(auth)/login' as import('expo-router').Href)} fullWidth />
+          <Button label="Create account" onPress={() => router.push('/(auth)/register' as import('expo-router').Href)} variant="outline" fullWidth />
           <View style={styles.dividerRow}>
             <View style={styles.line} />
             <Text style={styles.dividerText}>quick demo access</Text>
@@ -58,7 +58,7 @@ export default function Welcome() {
 
 function DemoPill({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${label.toLowerCase()} demo`} style={({ pressed }) => [styles.demoPill, pressed && styles.demoPillPressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${label.toLowerCase()} demo`} hitSlop={6} style={({ pressed }) => [styles.demoPill, pressed && styles.demoPillPressed]}>
       <Text style={styles.demoPillText}>{label}</Text>
     </Pressable>
   );

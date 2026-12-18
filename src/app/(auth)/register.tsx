@@ -27,7 +27,7 @@ export default function Register() {
       email: values.email.trim(),
       phone: values.phone.trim(),
     });
-    router.replace((role === 'agent' ? '/(agent)' : '/(buyer)') as any);
+    router.replace((role === 'agent' ? '/(agent)' : '/(buyer)') as import('expo-router').Href);
   };
 
   return (
@@ -49,19 +49,19 @@ export default function Register() {
 
       <View style={styles.form}>
         <Controller control={control} name="fullName" render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Full name" placeholder="Your name" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.fullName?.message} />
+          <Input label="Full name" placeholder="Your name" autoComplete="name" textContentType="name" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.fullName?.message} />
         )} />
         <Controller control={control} name="email" render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Email" placeholder="you@example.com" autoCapitalize="none" keyboardType="email-address" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.email?.message} />
+          <Input label="Email" placeholder="you@example.com" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" keyboardType="email-address" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.email?.message} />
         )} />
         <Controller control={control} name="phone" render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Phone number" placeholder="+1 555 000 0000" keyboardType="phone-pad" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.phone?.message} />
+          <Input label="Phone number" placeholder="+1 555 000 0000" autoComplete="tel" textContentType="telephoneNumber" keyboardType="phone-pad" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.phone?.message} />
         )} />
         <Controller control={control} name="password" render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Password" placeholder="Create a password" secureTextEntry value={value} onChangeText={onChange} onBlur={onBlur} error={errors.password?.message} />
+          <Input label="Password" placeholder="Create a password" autoComplete="new-password" textContentType="newPassword" secureTextEntry value={value} onChangeText={onChange} onBlur={onBlur} error={errors.password?.message} />
         )} />
         <Controller control={control} name="confirmPassword" render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Confirm password" placeholder="Re-enter password" secureTextEntry value={value} onChangeText={onChange} onBlur={onBlur} error={errors.confirmPassword?.message} />
+          <Input label="Confirm password" placeholder="Re-enter password" autoComplete="new-password" textContentType="newPassword" secureTextEntry value={value} onChangeText={onChange} onBlur={onBlur} error={errors.confirmPassword?.message} />
         )} />
         <Text style={styles.terms}>By continuing, you agree to Nestora&apos;s Terms and Privacy Policy. Account is created in demo mode until Supabase is configured.</Text>
         <Button label="Create account" onPress={handleSubmit(onSubmit)} loading={isSubmitting} fullWidth />
@@ -69,7 +69,7 @@ export default function Register() {
 
       <View style={styles.footerRow}>
         <Text style={styles.footerText}>Already have an account? </Text>
-        <Pressable onPress={() => router.replace('/(auth)/login' as any)}><Text style={styles.footerLink}>Sign in</Text></Pressable>
+        <Pressable onPress={() => router.replace('/(auth)/login' as import('expo-router').Href)}><Text style={styles.footerLink}>Sign in</Text></Pressable>
       </View>
     </Screen>
   );

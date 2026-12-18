@@ -32,7 +32,7 @@ export default function Login() {
     const role = map[email] ?? 'buyer';
     const demoLabel = role === 'agent' ? 'Agent' : role === 'admin' ? 'Admin' : 'Buyer';
     signInDemo(role, { email: values.email.trim(), fullName: values.email.trim().split('@')[0] || demoLabel });
-    router.replace((role === 'agent' ? '/(agent)' : role === 'admin' ? '/(admin)' : '/(buyer)') as any);
+    router.replace((role === 'agent' ? '/(agent)' : role === 'admin' ? '/(admin)' : '/(buyer)') as import('expo-router').Href);
   };
 
   return (
@@ -48,7 +48,7 @@ export default function Login() {
           control={control}
           name="email"
           render={({ field: { onChange, onBlur, value } }) => (
-            <Input label="Email" placeholder="you@example.com" autoCapitalize="none" keyboardType="email-address"
+            <Input label="Email" placeholder="you@example.com" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" keyboardType="email-address"
               value={value} onChangeText={onChange} onBlur={onBlur} error={errors.email?.message}
               rightIcon={<Mail size={18} color={Colors.light.textSecondary} />} />
           )}
@@ -57,11 +57,11 @@ export default function Login() {
           control={control}
           name="password"
           render={({ field: { onChange, onBlur, value } }) => (
-            <Input label="Password" placeholder="Enter your password" secureTextEntry
+            <Input label="Password" placeholder="Enter your password" autoComplete="password" textContentType="password" secureTextEntry
               value={value} onChangeText={onChange} onBlur={onBlur} error={errors.password?.message} />
           )}
         />
-        <Pressable onPress={() => router.push('/(auth)/forgot-password' as any)} style={styles.forgotWrap}>
+        <Pressable onPress={() => router.push('/(auth)/forgot-password' as import('expo-router').Href)} style={styles.forgotWrap}>
           <Text style={styles.forgot}>Forgot password?</Text>
         </Pressable>
         {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
@@ -78,7 +78,7 @@ export default function Login() {
 
       <View style={styles.footerRow}>
         <Text style={styles.footerText}>New to Nestora? </Text>
-        <Pressable onPress={() => router.push('/(auth)/register' as any)}>
+        <Pressable onPress={() => router.push('/(auth)/register' as import('expo-router').Href)}>
           <Text style={styles.footerLink}>Create account</Text>
         </Pressable>
       </View>
