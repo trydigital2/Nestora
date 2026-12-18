@@ -59,7 +59,7 @@ export default function AgentListings() {
           <Text style={styles.title}>My listings</Text>
           <Text style={styles.subtitle}>Create and manage your properties.</Text>
         </View>
-        <Pressable style={styles.addBtn} onPress={quickAdd}><Plus size={20} color="#fff" /></Pressable>
+        <Pressable style={styles.addBtn} onPress={quickAdd} accessibilityRole="button" accessibilityLabel="Add listing"><Plus size={20} color="#fff" /></Pressable>
       </View>
       <FlatList
         data={properties}
@@ -77,7 +77,7 @@ export default function AgentListings() {
               <Text style={styles.price}>{formatPrice(item.price, item.listingType, item.currency)}</Text>
               <Text style={styles.meta}>{item.city}, {item.state} · {item.bedrooms} bd · {item.areaSqft} sqft</Text>
               <View style={styles.actions}>
-                <Pressable style={styles.actionBtn} onPress={() => router.push(`/property/${item.id}` as any)}><Text style={styles.actionText}>View</Text></Pressable>
+                <Pressable style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`View ${item.title}`} onPress={() => router.push(`/property/${item.id}` as import('expo-router').Href)}><Text style={styles.actionText}>View</Text></Pressable>
                 <Pressable style={styles.actionBtn} onPress={() => Alert.alert('Edit listing', 'Full edit form comes in the next phase. This demo listing can be deleted and recreated.')}><Pencil size={14} color={Colors.light.primary} /><Text style={styles.actionText}>Edit</Text></Pressable>
                 <Pressable style={styles.actionBtn} onPress={() => confirmDelete(item.id)}><Trash2 size={14} color={Colors.light.danger} /><Text style={[styles.actionText, { color: Colors.light.danger }]}>Delete</Text></Pressable>
               </View>
