@@ -18,7 +18,7 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.wrap}>
-      <View style={styles.iconWrap}>{icon || <Home size={28} color={Colors.light.primary} />}</View>
+      <View style={styles.iconWrap} accessible accessibilityLabel={title}>{icon || <Home size={28} color={Colors.light.primary} />}</View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? <Button label={actionLabel} onPress={onAction} variant="secondary" style={styles.btn} /> : null}

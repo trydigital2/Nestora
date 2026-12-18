@@ -9,7 +9,7 @@ export function SectionHeader({ title, subtitle, action, onAction }: { title: st
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
       {action ? (
-        <Pressable onPress={onAction} hitSlop={8}>
+        <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button" accessibilityLabel={action}>
           <Text style={styles.action}>{action}</Text>
         </Pressable>
       ) : null}

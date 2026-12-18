@@ -29,7 +29,7 @@ export default function AgentDashboard() {
         <Stat label="Active" value={String(properties.filter((p) => p.status === 'approved').length)} icon={<TrendingUp size={18} color={Colors.light.primary} />} />
       </View>
 
-      <Pressable style={styles.createBtn} onPress={() => router.push('/(agent)/listings' as any)}>
+      <Pressable style={styles.createBtn} accessibilityRole="button" accessibilityLabel="Manage listings" onPress={() => router.push('/(agent)/listings' as import('expo-router').Href)}>
         <View style={styles.createIcon}><Plus size={20} color="#fff" /></View>
         <View style={{ flex: 1 }}>
           <Text style={styles.createTitle}>Manage your listings</Text>
