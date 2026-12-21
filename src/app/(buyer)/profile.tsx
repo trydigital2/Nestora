@@ -41,7 +41,7 @@ export default function BuyerProfile() {
       </View>
 
       <View style={styles.group}>
-        <Row icon={<Settings size={18} color={Colors.light.primary} />} label="Settings" onPress={() => Alert.alert('Settings', 'Account settings are coming next.')} />
+        <Row icon={<Settings size={18} color={Colors.light.primary} />} label="Settings" onPress={() => router.push('/(buyer)/settings' as import('expo-router').Href)} />
         <Row icon={<HelpCircle size={18} color={Colors.light.primary} />} label="Help & support" onPress={() => Alert.alert('Help & support', 'Contact support@nestora.app (demo).')} />
         <Row icon={<Building2 size={18} color={Colors.light.primary} />} label="Switch to agent demo" onPress={() => { useAppStore.getState().signInDemo('agent'); router.replace('/(agent)' as import('expo-router').Href); }} />
       </View>

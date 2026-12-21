@@ -25,6 +25,7 @@ export default function BuyerLayout() {
       <Tabs.Screen name="appointments" options={{ title: 'Visits', tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} /> }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
       <Tabs.Screen name="messages" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen
         name="profile"
         options={{
