@@ -100,3 +100,18 @@ export interface NotificationItem {
   createdAt: string;
   type: 'inquiry' | 'appointment' | 'listing' | 'system';
 }
+
+export interface Message {
+  id: string;
+  inquiryId: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface AppPreferences {
+  pushNotifications: boolean;
+  emailUpdates: boolean;
+  favoriteAlerts: boolean;
+}

@@ -1,4 +1,6 @@
-import type { Appointment, Inquiry, Property } from '@/types';
+import type { Appointment, Inquiry, Message, NotificationItem, Property } from '@/types';
+
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
 export const mockProperties: Property[] = [
   {
@@ -258,7 +260,87 @@ export const mockInquiries: Inquiry[] = [
     agentId: 'a2',
     agentName: 'James Carter',
     message: 'Hi, is this home still available? I would like to know more about the school district and recent renovations.',
+    status: 'responded',
+    createdAt: hoursAgo(28),
+  },
+  {
+    id: 'inq2',
+    propertyId: 'p3',
+    propertyTitle: 'Harborline Loft',
+    propertyImage: mockProperties[2].coverImage,
+    buyerId: 'b1',
+    buyerName: 'Alex Morgan',
+    buyerEmail: 'alex@example.com',
+    agentId: 'a1',
+    agentName: 'Sophia Bennett',
+    message: 'Does the loft include parking, and is it available for an October move-in?',
     status: 'new',
-    createdAt: '2026-04-14T09:30:00Z',
+    createdAt: hoursAgo(3),
+  },
+];
+
+export const mockMessages: Message[] = [
+  {
+    id: 'msg1',
+    inquiryId: 'inq1',
+    senderId: 'b1',
+    senderName: 'Alex Morgan',
+    text: 'Hi, is this home still available? I would like to know more about the school district and recent renovations.',
+    createdAt: hoursAgo(28),
+  },
+  {
+    id: 'msg2',
+    inquiryId: 'inq1',
+    senderId: 'a2',
+    senderName: 'James Carter',
+    text: 'Hi Alex, it is still available. I can share the school district details and renovation records today.',
+    createdAt: hoursAgo(26),
+  },
+  {
+    id: 'msg3',
+    inquiryId: 'inq2',
+    senderId: 'b1',
+    senderName: 'Alex Morgan',
+    text: 'Does the loft include parking, and is it available for an October move-in?',
+    createdAt: hoursAgo(3),
+  },
+];
+
+export const mockNotifications: NotificationItem[] = [
+  {
+    id: 'n1',
+    userId: 'a1',
+    title: 'New inquiry',
+    body: 'Alex Morgan asked about Harborline Loft.',
+    read: false,
+    createdAt: hoursAgo(3),
+    type: 'inquiry',
+  },
+  {
+    id: 'n2',
+    userId: 'b1',
+    title: 'Visit confirmed',
+    body: 'Sophia Bennett confirmed your visit to The Verdant Residence.',
+    read: false,
+    createdAt: hoursAgo(6),
+    type: 'appointment',
+  },
+  {
+    id: 'n3',
+    userId: 'b1',
+    title: 'Agent replied',
+    body: 'James Carter replied about Sagewood Family Home.',
+    read: false,
+    createdAt: hoursAgo(26),
+    type: 'inquiry',
+  },
+  {
+    id: 'n4',
+    userId: 'b1',
+    title: 'Welcome to Nestora',
+    body: 'Start exploring homes and save the ones you love.',
+    read: true,
+    createdAt: hoursAgo(72),
+    type: 'system',
   },
 ];
