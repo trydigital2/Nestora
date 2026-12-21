@@ -36,7 +36,7 @@ export default function BuyerProfile() {
       <View style={styles.group}>
         <Row icon={<Heart size={18} color={Colors.light.primary} />} label="Saved homes" onPress={() => router.push('/(buyer)/favorites' as import('expo-router').Href)} />
         <Row icon={<CalendarDays size={18} color={Colors.light.primary} />} label="My visits" onPress={() => router.push('/(buyer)/appointments' as import('expo-router').Href)} />
-        <Row icon={<Bell size={18} color={Colors.light.primary} />} label="Notifications" onPress={() => Alert.alert('Notifications', 'Notification preferences will be available when backend notifications are enabled.')} />
+        <Row icon={<Bell size={18} color={Colors.light.primary} />} label="Notifications" onPress={() => router.push('/(buyer)/notifications' as import('expo-router').Href)} />
       </View>
 
       <View style={styles.group}>
