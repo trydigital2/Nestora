@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { ChevronRight, Heart, CalendarDays, Settings, Bell, HelpCircle, LogOut, Building2 } from 'lucide-react-native';
+import { ChevronRight, Heart, CalendarDays, Settings, Bell, HelpCircle, LogOut, Building2, MessageSquare } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
@@ -37,6 +37,7 @@ export default function BuyerProfile() {
         <Row icon={<Heart size={18} color={Colors.light.primary} />} label="Saved homes" onPress={() => router.push('/(buyer)/favorites' as import('expo-router').Href)} />
         <Row icon={<CalendarDays size={18} color={Colors.light.primary} />} label="My visits" onPress={() => router.push('/(buyer)/appointments' as import('expo-router').Href)} />
         <Row icon={<Bell size={18} color={Colors.light.primary} />} label="Notifications" onPress={() => router.push('/(buyer)/notifications' as import('expo-router').Href)} />
+        <Row icon={<MessageSquare size={18} color={Colors.light.primary} />} label="Messages" onPress={() => router.push('/(buyer)/messages' as import('expo-router').Href)} />
       </View>
 
       <View style={styles.group}>
