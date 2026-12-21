@@ -36,7 +36,7 @@ export default function PropertyDetails() {
 
   const onInquiry = () => {
     if (!user) { router.push('/(auth)/login' as import('expo-router').Href); return; }
-    addInquiry({
+    const inquiry = addInquiry({
       propertyId: property.id,
       propertyTitle: property.title,
       propertyImage: property.coverImage,
@@ -47,7 +47,7 @@ export default function PropertyDetails() {
       agentName: property.agentName,
       message: `Hi, I'm interested in "${property.title}". Please share more details.`,
     });
-    Alert.alert('Inquiry sent', 'Your inquiry was saved. The agent can follow up from their dashboard (demo mode).');
+    router.push({ pathname: '/conversation/[id]', params: { id: inquiry.id } });
   };
 
   const onSchedule = () => {

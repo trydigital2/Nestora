@@ -1,4 +1,5 @@
-import { Alert, FlatList, StyleSheet, Text, View, Pressable } from 'react-native';
+import { FlatList, StyleSheet, Text, View, Pressable } from 'react-native';
+import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Mail, Clock } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -34,8 +35,13 @@ export default function AgentInquiries() {
               <Text style={styles.status}>{item.status}</Text>
             </View>
             <Text style={styles.message}>{item.message}</Text>
-            <Pressable style={styles.reply} onPress={() => Alert.alert('Reply (demo)', `Replying to ${item.buyerEmail} will be wired to messaging/backend in next phases.`)}>
-              <Text style={styles.replyText}>Reply</Text>
+            <Pressable
+              style={styles.reply}
+              accessibilityRole="button"
+              accessibilityLabel={`Reply to ${item.buyerName}`}
+              onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: item.id } })}
+            >
+              <Text style={styles.replyText}>{item.status === 'new' ? 'Reply' : 'View conversation'}</Text>
             </Pressable>
           </View>
         )}
