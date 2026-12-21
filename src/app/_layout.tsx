@@ -28,6 +28,7 @@ export default function RootLayout() {
             <Stack.Screen name="(agent)" />
             <Stack.Screen name="(admin)" />
             <Stack.Screen name="property/[id]" options={{ headerShown: false, presentation: 'card' }} />
+            <Stack.Screen name="conversation/[id]" options={{ headerShown: false, presentation: 'card' }} />
           </Stack>
         </QueryClientProvider>
       </SafeAreaProvider>
