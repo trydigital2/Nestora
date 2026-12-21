@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Appointment, Inquiry, Profile, Property, Role } from '@/types';
-import { mockAppointments, mockInquiries, mockProperties } from '@/constants/mock-data';
+import type { AppPreferences, Appointment, Inquiry, Message, NotificationItem, Profile, Property, Role } from '@/types';
+import { mockAppointments, mockInquiries, mockMessages, mockNotifications, mockProperties } from '@/constants/mock-data';
 
 interface AppState {
   session: { user: Profile | null; isAuthenticated: boolean; hasOnboarded: boolean };
@@ -8,16 +8,25 @@ interface AppState {
   favorites: string[];
   inquiries: Inquiry[];
   appointments: Appointment[];
+  notifications: NotificationItem[];
+  messages: Message[];
+  preferences: AppPreferences;
   search: { query: string; mode: 'all' | 'sale' | 'rent'; city: string };
   signInDemo: (role: Role, overrides?: Partial<Profile>) => void;
   signOut: () => void;
   completeOnboarding: () => void;
   toggleFavorite: (propertyId: string) => void;
-  addInquiry: (payload: Omit<Inquiry, 'id' | 'createdAt' | 'status'>) => void;
+  addInquiry: (payload: Omit<Inquiry, 'id' | 'createdAt' | 'status'>) => Inquiry;
   addAppointment: (payload: Omit<Appointment, 'id' | 'createdAt' | 'status'>) => Appointment;
   updateAppointmentStatus: (id: string, status: Appointment['status']) => void;
+  sendMessage: (inquiryId: string, text: string) => Message | null;
   upsertProperty: (property: Property) => void;
   deleteProperty: (id: string) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  clearNotifications: () => void;
+  setPreference: (key: keyof AppPreferences, value: boolean) => void;
+  resetDemoData: () => void;
   setSearch: (patch: Partial<AppState['search']>) => void;
 }
 
@@ -27,12 +36,29 @@ const demoUsers: Record<Role, Profile> = {
   admin: { id: 'ad1', email: 'admin@nestora.com', fullName: 'Nestora Admin', role: 'admin', location: 'Remote' },
 };
 
+const defaultPreferences: AppPreferences = { pushNotifications: true, emailUpdates: false, favoriteAlerts: true };
+
+const newId = (prefix: string) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+const makeNotification = (userId: string, title: string, body: string, type: NotificationItem['type']): NotificationItem => ({
+  id: newId('n'),
+  userId,
+  title,
+  body,
+  read: false,
+  createdAt: new Date().toISOString(),
+  type,
+});
+
 export const useAppStore = create<AppState>((set) => ({
   session: { user: null, isAuthenticated: false, hasOnboarded: false },
   properties: mockProperties,
   favorites: ['p2'],
   inquiries: mockInquiries,
   appointments: mockAppointments,
+  notifications: mockNotifications,
+  messages: mockMessages,
+  preferences: defaultPreferences,
   search: { query: '', mode: 'all', city: 'All locations' },
   signInDemo: (role, overrides) =>
     set({
@@ -46,19 +72,75 @@ export const useAppStore = create<AppState>((set) => ({
   completeOnboarding: () => set((s) => ({ session: { ...s.session, hasOnboarded: true } })),
   toggleFavorite: (propertyId) =>
     set((s) => ({ favorites: s.favorites.includes(propertyId) ? s.favorites.filter((id) => id !== propertyId) : [...s.favorites, propertyId] })),
-  addInquiry: (payload) =>
-    set((s) => ({ inquiries: [{ ...payload, id: `inq_${Date.now()}`, status: 'new', createdAt: new Date().toISOString() }, ...s.inquiries] })),
+  addInquiry: (payload) => {
+    const inquiry: Inquiry = { ...payload, id: newId('inq'), status: 'new', createdAt: new Date().toISOString() };
+    set((s) => ({
+      inquiries: [inquiry, ...s.inquiries],
+      messages: [{ id: newId('msg'), inquiryId: inquiry.id, senderId: inquiry.buyerId, senderName: inquiry.buyerName, text: inquiry.message, createdAt: inquiry.createdAt }, ...s.messages],
+      notifications: [makeNotification(inquiry.agentId, 'New inquiry', `${inquiry.buyerName} asked about ${inquiry.propertyTitle}.`, 'inquiry'), ...s.notifications],
+    }));
+    return inquiry;
+  },
   addAppointment: (payload) => {
-    const apt: Appointment = { ...payload, id: `apt_${Date.now()}`, status: 'pending', createdAt: new Date().toISOString() };
-    set((s) => ({ appointments: [apt, ...s.appointments] }));
+    const apt: Appointment = { ...payload, id: newId('apt'), status: 'pending', createdAt: new Date().toISOString() };
+    set((s) => ({
+      appointments: [apt, ...s.appointments],
+      notifications: [makeNotification(apt.agentId, 'Visit request', `${apt.buyerName} requested a visit to ${apt.propertyTitle}.`, 'appointment'), ...s.notifications],
+    }));
     return apt;
   },
-  updateAppointmentStatus: (id, status) => set((s) => ({ appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)) })),
+  updateAppointmentStatus: (id, status) =>
+    set((s) => {
+      const appointment = s.appointments.find((a) => a.id === id);
+      const notifications = appointment && status === 'confirmed'
+        ? [makeNotification(appointment.buyerId, 'Visit confirmed', `${appointment.agentName} confirmed your visit to ${appointment.propertyTitle}.`, 'appointment'), ...s.notifications]
+        : s.notifications;
+      return { appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)), notifications };
+    }),
+  sendMessage: (inquiryId, text) => {
+    const inquiry = useAppStore.getState().inquiries.find((i) => i.id === inquiryId);
+    if (!inquiry) return null;
+    const sender = useAppStore.getState().session.user;
+    if (!sender) return null;
+    const message: Message = {
+      id: newId('msg'),
+      inquiryId,
+      senderId: sender.id,
+      senderName: sender.fullName,
+      text: text.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    const recipientId = sender.id === inquiry.buyerId ? inquiry.agentId : inquiry.buyerId;
+    set((s) => ({
+      messages: [...s.messages, message],
+      inquiries: s.inquiries.map((i) => (i.id === inquiryId ? { ...i, status: 'responded' as const } : i)),
+      notifications: [makeNotification(recipientId, 'New message', `${sender.fullName} sent a message about ${inquiry.propertyTitle}.`, 'inquiry'), ...s.notifications],
+    }));
+    return message;
+  },
   upsertProperty: (property) =>
     set((s) => {
       const exists = s.properties.some((p) => p.id === property.id);
-      return { properties: exists ? s.properties.map((p) => (p.id === property.id ? property : p)) : [property, ...s.properties] };
+      return {
+        properties: exists ? s.properties.map((p) => (p.id === property.id ? property : p)) : [property, ...s.properties],
+        notifications: exists ? s.notifications : [makeNotification('ad1', 'New listing', `${property.title} is waiting for approval.`, 'listing'), ...s.notifications],
+      };
     }),
   deleteProperty: (id) => set((s) => ({ properties: s.properties.filter((p) => p.id !== id), favorites: s.favorites.filter((f) => f !== id) })),
+  markNotificationRead: (id) => set((s) => ({ notifications: s.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)) })),
+  markAllNotificationsRead: () => set((s) => ({ notifications: s.notifications.map((n) => (n.userId === s.session.user?.id ? { ...n, read: true } : n)) })),
+  clearNotifications: () => set((s) => ({ notifications: s.notifications.filter((n) => n.userId !== s.session.user?.id) })),
+  setPreference: (key, value) => set((s) => ({ preferences: { ...s.preferences, [key]: value } })),
+  resetDemoData: () =>
+    set((s) => ({
+      properties: mockProperties,
+      favorites: ['p2'],
+      inquiries: mockInquiries,
+      appointments: mockAppointments,
+      notifications: mockNotifications,
+      messages: mockMessages,
+      search: { query: '', mode: 'all', city: 'All locations' },
+      session: s.session,
+    })),
   setSearch: (patch) => set((s) => ({ search: { ...s.search, ...patch } })),
 }));
