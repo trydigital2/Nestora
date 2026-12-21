@@ -38,17 +38,18 @@ The current repository includes a **working Phase 1 demo build** with local samp
 - [x] Contact an agent (creates a local demo inquiry).
 - [x] Schedule a property visit and view upcoming/past visits.
 - [x] Manage profile and sign out.
+- [x] Message agents from property inquiries and revisit conversations.
+- [x] Notification center with unread tracking.
+- [x] Settings for notification preferences and demo data reset.
 - [ ] AI-powered property recommendations (planned).
-- [ ] Live chat/messaging (planned).
 
 ### Agent / Owner
 - [x] Agent dashboard with listing/inquiry/visit stats.
-- [x] Create a demo property listing (quick-add placeholder flow).
+- [x] Create and edit property listings with a validated form.
 - [x] View and delete own listings.
-- [x] View customer inquiries.
+- [x] View customer inquiries and reply in a threaded conversation.
 - [x] Accept, decline, and complete visit requests.
 - [x] Agent profile with demo role switching.
-- [ ] Full add/edit property form with validation (planned).
 - [ ] Property image upload to Supabase Storage (planned).
 - [ ] Listing performance analytics (planned).
 
@@ -72,6 +73,7 @@ The current repository includes a **working Phase 1 demo build** with local samp
 - [x] Reusable UI components and Nestora design tokens.
 - [x] Supabase client scaffold + `.env.example`.
 - [x] Initial SQL migration with tables, constraints, indexes, and RLS policies.
+- [x] In-app notification center and threaded messaging (local demo).
 - [ ] Real Supabase Auth/session persistence (planned).
 - [ ] Real DB/Storage CRUD integration (planned).
 - [ ] Push notifications (planned).
@@ -107,16 +109,17 @@ Nestora/
 │   │   ├── _layout.tsx         # Root providers/layout
 │   │   ├── index.tsx           # Role-based entry redirect
 │   │   ├── (auth)/             # Onboarding & auth screens
-│   │   ├── (buyer)/            # Buyer tabs (home/explore/saved/visits/profile)
-│   │   ├── (agent)/            # Agent dashboard tabs
+│   │   ├── (buyer)/            # Buyer tabs + notifications/messages/settings
+│   │   ├── (agent)/            # Agent dashboard tabs + listing editor
 │   │   ├── (admin)/            # Admin dashboard
+│   │   ├── conversation/[id].tsx # Shared inquiry conversation
 │   │   └── property/[id].tsx   # Property details screen
 │   ├── components/
 │   │   ├── common/             # Shared UI blocks
 │   │   ├── property/           # Property card/list UI
 │   │   └── ui/                 # Reusable primitives (Button/Input/Card/Screen)
 │   ├── constants/              # Theme tokens, mock data
-│   ├── features/               # Feature modules (auth schema, etc.)
+│   ├── features/               # Feature modules (auth + listing schemas/forms)
 │   ├── hooks/                  # Reusable hooks
 │   ├── services/
 │   │   └── supabase/           # Supabase client
@@ -246,7 +249,9 @@ A demo video/GIF can be added here:
 - [ ] Advanced search and filters (server-backed)
 - [ ] Favorites (persisted per user)
 - [ ] Agent dashboard (live metrics)
-- [ ] Property management (full CRUD + image upload)
+- [x] Listing management form (local demo)
+- [x] In-app messaging and notifications (local demo)
+- [ ] Property management (live CRUD + image upload)
 - [ ] Appointment scheduling (backend workflow)
 - [ ] Admin dashboard (full moderation)
 - [ ] AI property assistant
