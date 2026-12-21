@@ -12,38 +12,8 @@ export default function AgentListings() {
   const user = useAppStore((s) => s.session.user);
   const properties = useAppStore((s) => s.properties).filter((p) => p.agentId === user?.id || user?.role === 'agent');
   const deleteProperty = useAppStore((s) => s.deleteProperty);
-  const upsertProperty = useAppStore((s) => s.upsertProperty);
-  const quickAdd = () => {
-    const id = `p_${Date.now()}`;
-    upsertProperty({
-      id,
-      title: 'New Nestora Listing',
-      description: 'A beautifully presented property ready for its next chapter. Update this listing with full details.',
-      listingType: 'sale',
-      propertyType: 'apartment',
-      price: 350000,
-      currency: 'USD',
-      address: '100 Market Street',
-      city: 'San Francisco',
-      state: 'CA',
-      postalCode: '94105',
-      latitude: 37.7897,
-      longitude: -122.3972,
-      bedrooms: 2,
-      bathrooms: 2,
-      areaSqft: 1100,
-      furnishing: 'semi-furnished',
-      amenities: ['Parking', 'Security'],
-      features: ['New Listing'],
-      images: ['https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1200&q=80&auto=format&fit=crop'],
-      coverImage: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1200&q=80&auto=format&fit=crop',
-      agentId: user?.id || 'a1',
-      agentName: user?.fullName || 'Agent',
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    });
-    Alert.alert('Listing created', 'A demo listing was created as pending. Full add-property form is the next phase.');
-  };
+  const addListing = () => router.push('/(agent)/listing-editor' as import('expo-router').Href);
+  const editListing = (id: string) => router.push({ pathname: '/(agent)/listing-editor', params: { id } });
 
   const confirmDelete = (id: string) => {
     Alert.alert('Delete listing', 'This will remove the listing from the demo data.', [
@@ -59,13 +29,13 @@ export default function AgentListings() {
           <Text style={styles.title}>My listings</Text>
           <Text style={styles.subtitle}>Create and manage your properties.</Text>
         </View>
-        <Pressable style={styles.addBtn} onPress={quickAdd} accessibilityRole="button" accessibilityLabel="Add listing"><Plus size={20} color="#fff" /></Pressable>
+        <Pressable style={styles.addBtn} onPress={addListing} accessibilityRole="button" accessibilityLabel="Add listing"><Plus size={20} color="#fff" /></Pressable>
       </View>
       <FlatList
         data={properties}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<EmptyState title="No listings yet" message="Create your first property listing to start receiving inquiries." actionLabel="Add listing" onAction={quickAdd} />}
+        ListEmptyComponent={<EmptyState title="No listings yet" message="Create your first property listing to start receiving inquiries." actionLabel="Add listing" onAction={addListing} />}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Image source={{ uri: item.coverImage }} style={styles.image} />
@@ -78,7 +48,7 @@ export default function AgentListings() {
               <Text style={styles.meta}>{item.city}, {item.state} · {item.bedrooms} bd · {item.areaSqft} sqft</Text>
               <View style={styles.actions}>
                 <Pressable style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`View ${item.title}`} onPress={() => router.push(`/property/${item.id}` as import('expo-router').Href)}><Text style={styles.actionText}>View</Text></Pressable>
-                <Pressable style={styles.actionBtn} onPress={() => Alert.alert('Edit listing', 'Full edit form comes in the next phase. This demo listing can be deleted and recreated.')}><Pencil size={14} color={Colors.light.primary} /><Text style={styles.actionText}>Edit</Text></Pressable>
+                <Pressable style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`Edit ${item.title}`} onPress={() => editListing(item.id)}><Pencil size={14} color={Colors.light.primary} /><Text style={styles.actionText}>Edit</Text></Pressable>
                 <Pressable style={styles.actionBtn} onPress={() => confirmDelete(item.id)}><Trash2 size={14} color={Colors.light.danger} /><Text style={[styles.actionText, { color: Colors.light.danger }]}>Delete</Text></Pressable>
               </View>
             </View>
