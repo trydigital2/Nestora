@@ -32,7 +32,7 @@ The current repository includes a **working Phase 1 demo build** with local samp
 ### Buyer / Renter
 - [x] Browse featured, recommended, and recently added properties (Buy/Rent/All).
 - [x] Search properties by location, property name, or keyword.
-- [x] Filter listings by listing type, property type, bedrooms, and sort order.
+- [x] Filter listings by city, listing type, property type, bedrooms, and sort order.
 - [x] View property details: image gallery, price, location, specs, amenities, agent info.
 - [x] Save and remove favorite properties.
 - [x] Contact an agent (creates a local demo inquiry).
@@ -47,7 +47,7 @@ The current repository includes a **working Phase 1 demo build** with local samp
 - [x] Agent dashboard with listing/inquiry/visit stats.
 - [x] Create and edit property listings with a validated form.
 - [x] View and delete own listings.
-- [x] View customer inquiries and reply in a threaded conversation.
+- [x] View and filter customer inquiries by status, and reply in a threaded conversation.
 - [x] Accept, decline, and complete visit requests.
 - [x] Agent profile with demo role switching.
 - [ ] Property image upload to Supabase Storage (planned).
@@ -55,7 +55,7 @@ The current repository includes a **working Phase 1 demo build** with local samp
 
 ### Admin
 - [x] Admin dashboard overview (total/pending/approved listings).
-- [x] Approve or reject pending property listings.
+- [x] Review approval queue stats and approve or reject pending property listings.
 - [ ] User and agent management (planned).
 - [ ] Reported property moderation (planned).
 - [ ] Platform analytics/monitoring (planned).
