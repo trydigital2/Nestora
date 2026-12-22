@@ -98,6 +98,8 @@ export const useAppStore = create<AppState>((set) => ({
       return { appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)), notifications };
     }),
   sendMessage: (inquiryId, text) => {
+    const trimmed = text.trim();
+    if (!trimmed) return null;
     const inquiry = useAppStore.getState().inquiries.find((i) => i.id === inquiryId);
     if (!inquiry) return null;
     const sender = useAppStore.getState().session.user;
@@ -107,7 +109,7 @@ export const useAppStore = create<AppState>((set) => ({
       inquiryId,
       senderId: sender.id,
       senderName: sender.fullName,
-      text: text.trim(),
+      text: trimmed,
       createdAt: new Date().toISOString(),
     };
     const recipientId = sender.id === inquiry.buyerId ? inquiry.agentId : inquiry.buyerId;
