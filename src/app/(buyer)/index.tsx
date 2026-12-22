@@ -9,7 +9,7 @@ import { PropertyCard } from '@/components/property/PropertyCard';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { IconBadge } from '@/components/ui/IconBadge';
 
-const categories = ['All', 'Apartment', 'House', 'Villa', 'Studio', 'Townhouse'];
+const categories = ['All', 'Apartment', 'House', 'Villa', 'Studio', 'Condo', 'Townhouse'];
 
 export default function BuyerHome() {
   const user = useAppStore((s) => s.session.user);

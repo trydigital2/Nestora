@@ -9,7 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { EmptyState } from '@/components/common/EmptyState';
 
-const types = ['all', 'apartment', 'house', 'villa', 'studio', 'townhouse'] as const;
+const types = ['all', 'apartment', 'house', 'villa', 'studio', 'condo', 'townhouse'] as const;
 
 export default function Explore() {
   const properties = useAppStore((s) => s.properties);
