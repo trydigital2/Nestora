@@ -14,9 +14,12 @@ const categories = ['All', 'Apartment', 'House', 'Villa', 'Studio', 'Condo', 'To
 export default function BuyerHome() {
   const user = useAppStore((s) => s.session.user);
   const properties = useAppStore((s) => s.properties);
+  const notifications = useAppStore((s) => s.notifications);
   const setSearch = useAppStore((s) => s.setSearch);
   const [mode, setMode] = useState<'all' | 'sale' | 'rent'>('all');
   const [category, setCategory] = useState('All');
+
+  const unread = notifications.filter((n) => n.userId === user?.id && !n.read).length;
 
   const filtered = useMemo(() => properties.filter((p) => {
     if (mode !== 'all' && p.listingType !== mode) return false;
@@ -50,8 +53,9 @@ export default function BuyerHome() {
             <Text style={styles.name}>{user?.fullName?.split(' ')[0] || 'there'}</Text>
             <View style={styles.locationRow}><MapPin size={14} color={Colors.light.textSecondary} /><Text style={styles.location}>San Francisco, CA</Text><ChevronDown size={14} color={Colors.light.textSecondary} /></View>
           </View>
-          <IconBadge onPress={() => router.push('/(buyer)/appointments' as import('expo-router').Href)} accessibilityLabel="Open visits">
+          <IconBadge onPress={() => router.push('/(buyer)/notifications' as import('expo-router').Href)} accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
             <Bell size={20} color={Colors.light.primary} />
+            {unread > 0 ? <View style={styles.unreadDot} /> : null}
           </IconBadge>
         </View>
 
@@ -127,4 +131,5 @@ const styles = StyleSheet.create({
   chipTextActive: { color: '#FFFFFF' },
   hList: { paddingHorizontal: Spacing.xl, gap: Spacing.lg },
   gridGap: { gap: Spacing.lg },
+  unreadDot: { position: 'absolute', top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.light.danger },
 });
