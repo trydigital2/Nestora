@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Shield, LogOut, Check, X } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -11,11 +11,19 @@ export default function AdminDashboard() {
   const signOut = useAppStore((s) => s.signOut);
   const pending = properties.filter((p) => p.status === 'pending');
   const approved = properties.filter((p) => p.status === 'approved');
+  const rejected = properties.filter((p) => p.status === 'rejected');
 
   const setStatus = (id: string, status: 'approved' | 'rejected') => {
     const p = properties.find((x) => x.id === id);
     if (!p) return;
     upsertProperty({ ...p, status });
+  };
+
+  const confirmReject = (id: string, title: string) => {
+    Alert.alert('Reject listing', `Reject "${title}" from the approval queue?`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Reject', style: 'destructive', onPress: () => setStatus(id, 'rejected') },
+    ]);
   };
 
   return (
@@ -33,6 +41,7 @@ export default function AdminDashboard() {
         <View style={styles.stat}><Text style={styles.statValue}>{properties.length}</Text><Text style={styles.statLabel}>Total listings</Text></View>
         <View style={styles.stat}><Text style={styles.statValue}>{pending.length}</Text><Text style={styles.statLabel}>Pending</Text></View>
         <View style={styles.stat}><Text style={styles.statValue}>{approved.length}</Text><Text style={styles.statLabel}>Approved</Text></View>
+        <View style={styles.stat}><Text style={styles.statValue}>{rejected.length}</Text><Text style={styles.statLabel}>Rejected</Text></View>
       </View>
 
       <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Approval queue</Text></View>
@@ -49,7 +58,7 @@ export default function AdminDashboard() {
             </View>
             <View style={styles.actions}>
               <Pressable style={[styles.iconBtn, styles.approve]} onPress={() => setStatus(item.id, 'approved')} accessibilityRole="button" accessibilityLabel={`Approve ${item.title}`}><Check size={16} color="#fff" /></Pressable>
-              <Pressable style={[styles.iconBtn, styles.reject]} onPress={() => setStatus(item.id, 'rejected')} accessibilityRole="button" accessibilityLabel={`Reject ${item.title}`}><X size={16} color="#fff" /></Pressable>
+              <Pressable style={[styles.iconBtn, styles.reject]} onPress={() => confirmReject(item.id, item.title)} accessibilityRole="button" accessibilityLabel={`Reject ${item.title}`}><X size={16} color="#fff" /></Pressable>
             </View>
           </View>
         )}
