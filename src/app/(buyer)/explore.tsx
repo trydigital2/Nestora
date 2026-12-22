@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Search, MapPin, SlidersHorizontal, X } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
 import { Input } from '@/components/ui/Input';
@@ -19,13 +19,17 @@ export default function Explore() {
   const [mode, setMode] = useState<'all' | 'sale' | 'rent'>(search.mode);
   const [type, setType] = useState<(typeof types)[number]>('all');
   const [showFilters, setShowFilters] = useState(false);
+  const [city, setCity] = useState(search.city || 'All locations');
   const [minBeds, setMinBeds] = useState(0);
   const [sort, setSort] = useState<'newest' | 'price_low' | 'price_high'>('newest');
+
+  const cities = useMemo(() => ['All locations', ...Array.from(new Set(properties.filter((p) => p.status === 'approved').map((p) => p.city))).sort()], [properties]);
 
   const results = useMemo(() => {
     let list = properties.filter((p) => p.status === 'approved');
     if (mode !== 'all') list = list.filter((p) => p.listingType === mode);
     if (type !== 'all') list = list.filter((p) => p.propertyType === type);
+    if (city !== 'All locations') list = list.filter((p) => p.city === city);
     if (minBeds > 0) list = list.filter((p) => p.bedrooms >= minBeds);
     if (query.trim()) {
       const q = query.toLowerCase();
@@ -35,16 +39,18 @@ export default function Explore() {
     if (sort === 'price_low') list = [...list].sort((a, b) => a.price - b.price);
     if (sort === 'price_high') list = [...list].sort((a, b) => b.price - a.price);
     return list;
-  }, [properties, mode, type, minBeds, query, sort]);
+  }, [properties, mode, type, city, minBeds, query, sort]);
 
   const applyMode = (m: 'all' | 'sale' | 'rent') => { setMode(m); setSearch({ mode: m }); };
+  const applyCity = (value: string) => { setCity(value); setSearch({ city: value }); };
   const clearFilters = () => {
     setQuery('');
     setMode('all');
     setType('all');
+    setCity('All locations');
     setMinBeds(0);
     setSort('newest');
-    setSearch({ query: '', mode: 'all' });
+    setSearch({ query: '', mode: 'all', city: 'All locations' });
   };
 
   return (
@@ -87,6 +93,20 @@ export default function Explore() {
           ))}
         </View>
 
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cityRow}>
+          {cities.map((c) => (
+            <Pressable
+              key={c}
+              onPress={() => applyCity(c)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: city === c }}
+              style={[styles.cityChip, city === c && styles.cityChipActive]}
+            >
+              <Text style={[styles.cityChipText, city === c && styles.cityChipTextActive]}>{c}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+
         {showFilters ? (
           <View style={styles.filters}>
             <View style={styles.filterBlock}>
@@ -127,7 +147,7 @@ export default function Explore() {
 
         <View style={styles.resultRow}>
           <Text style={styles.resultCount}>{results.length} properties</Text>
-          <View style={styles.resultLoc}><MapPin size={14} color={Colors.light.textSecondary} /><Text style={styles.resultLocText}>All locations</Text></View>
+          <View style={styles.resultLoc}><MapPin size={14} color={Colors.light.textSecondary} /><Text style={styles.resultLocText}>{city}</Text></View>
         </View>
       </View>
 
@@ -155,6 +175,11 @@ const styles = StyleSheet.create({
   segmentItemActive: { backgroundColor: Colors.light.surface },
   segmentText: { ...Typography.small, color: Colors.light.textSecondary, fontWeight: '600' },
   segmentTextActive: { color: Colors.light.primary },
+  cityRow: { gap: 8, paddingVertical: 2 },
+  cityChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.pill, backgroundColor: Colors.light.surface, borderWidth: 1, borderColor: Colors.light.border },
+  cityChipActive: { backgroundColor: Colors.light.primary, borderColor: Colors.light.primary },
+  cityChipText: { ...Typography.caption, color: Colors.light.textSecondary, fontWeight: '600' },
+  cityChipTextActive: { color: '#FFFFFF' },
   filters: { backgroundColor: Colors.light.surface, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: Colors.light.border, gap: Spacing.md },
   filterBlock: { gap: 8 },
   filterLabel: { ...Typography.small, color: Colors.light.text, fontWeight: '700' },
