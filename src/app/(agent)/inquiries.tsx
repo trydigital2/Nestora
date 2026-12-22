@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -7,16 +8,38 @@ import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 import { EmptyState } from '@/components/common/EmptyState';
 import { formatDateTime } from '@/utils/format';
+import type { InquiryStatus } from '@/types';
+
+const statuses: ('all' | InquiryStatus)[] = ['all', 'new', 'responded', 'closed'];
 
 export default function AgentInquiries() {
   const user = useAppStore((s) => s.session.user);
-  const inquiries = useAppStore((s) => s.inquiries).filter((i) => i.agentId === user?.id || user?.role === 'agent');
+  const all = useAppStore((s) => s.inquiries);
+  const [status, setStatus] = useState<'all' | InquiryStatus>('all');
+
+  const inquiries = useMemo(() => all
+    .filter((i) => i.agentId === user?.id || user?.role === 'agent')
+    .filter((i) => status === 'all' || i.status === status)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [all, user?.id, user?.role, status]);
 
   return (
     <Screen padded={false}>
       <View style={styles.header}>
         <Text style={styles.title}>Inquiries</Text>
         <Text style={styles.subtitle}>Messages from interested buyers.</Text>
+        <View style={styles.segment}>
+          {statuses.map((s) => (
+            <Pressable
+              key={s}
+              onPress={() => setStatus(s)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: status === s }}
+              style={[styles.seg, status === s && styles.segActive]}
+            >
+              <Text style={[styles.segText, status === s && styles.segTextActive]}>{s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
       <FlatList
         data={inquiries}
@@ -54,6 +77,11 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: Spacing.xl, paddingTop: Spacing.sm, paddingBottom: Spacing.md, gap: 4 },
   title: { ...Typography.h2, color: Colors.light.text },
   subtitle: { ...Typography.body, color: Colors.light.textSecondary },
+  segment: { flexDirection: 'row', backgroundColor: '#ECEFED', borderRadius: Radius.md, padding: 4, marginTop: Spacing.sm },
+  seg: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segActive: { backgroundColor: Colors.light.surface },
+  segText: { ...Typography.caption, color: Colors.light.textSecondary, fontWeight: '700', textTransform: 'capitalize' },
+  segTextActive: { color: Colors.light.primary },
   list: { padding: Spacing.xl, gap: Spacing.lg, paddingBottom: 120 },
   card: { backgroundColor: Colors.light.surface, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.light.border, padding: Spacing.lg, gap: Spacing.md },
   top: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
