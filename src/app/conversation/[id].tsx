@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -16,6 +16,7 @@ export default function Conversation() {
   const user = useAppStore((s) => s.session.user);
   const sendMessage = useAppStore((s) => s.sendMessage);
   const [draft, setDraft] = useState('');
+  const threadRef = useRef<FlatList>(null);
 
   const thread = useMemo(() => messages.filter((m) => m.inquiryId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)), [messages, id]);
   const otherName = user?.role === 'agent' ? inquiry?.buyerName : inquiry?.agentName;
@@ -43,9 +44,11 @@ export default function Conversation() {
           <EmptyState title="Conversation not found" message="This inquiry is no longer available." />
         ) : (
           <FlatList
+            ref={threadRef}
             data={thread}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.thread}
+            onContentSizeChange={() => threadRef.current?.scrollToEnd({ animated: true })}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={<EmptyState title="No messages yet" message="Send a message to start the conversation." />}
             renderItem={({ item }) => {
