@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { CalendarDays, Clock, MapPin } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -20,6 +20,13 @@ export default function BuyerAppointments() {
     return mine.filter((a) => tab === 'upcoming' ? new Date(a.scheduledAt).getTime() >= now && a.status !== 'completed' && a.status !== 'cancelled' : new Date(a.scheduledAt).getTime() < now || a.status === 'completed' || a.status === 'cancelled');
   }, [mine, tab, now]);
 
+  const confirmCancel = (item: Appointment) => {
+    Alert.alert('Cancel visit', `Cancel your visit to ${item.propertyTitle}?`, [
+      { text: 'Keep visit', style: 'cancel' },
+      { text: 'Cancel visit', style: 'destructive', onPress: () => updateAppointmentStatus(item.id, 'cancelled') },
+    ]);
+  };
+
   return (
     <Screen padded={false}>
       <View style={styles.header}>
@@ -38,7 +45,7 @@ export default function BuyerAppointments() {
         keyExtractor={(i) => i.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={<EmptyState icon={<CalendarDays size={28} color={Colors.light.primary} />} title={`No ${tab} visits`} message={tab === 'upcoming' ? 'Schedule a visit from any property details page.' : 'Your completed and past visits will appear here.'} />}
-        renderItem={({ item }) => <AppointmentCard item={item} onCancel={() => updateAppointmentStatus(item.id, 'cancelled')} />}
+        renderItem={({ item }) => <AppointmentCard item={item} onCancel={() => confirmCancel(item)} />}
       />
     </Screen>
   );
