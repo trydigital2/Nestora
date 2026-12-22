@@ -35,7 +35,7 @@ export default function Messages() {
           />
         }
         renderItem={({ item }) => {
-          const thread = messages.filter((m) => m.inquiryId === item.id);
+          const thread = messages.filter((m) => m.inquiryId === item.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
           const last = thread[thread.length - 1];
           return (
             <Pressable
