@@ -7,9 +7,9 @@ import { useAppStore } from '@/store/useAppStore';
 
 export default function AgentDashboard() {
   const user = useAppStore((s) => s.session.user);
-  const properties = useAppStore((s) => s.properties).filter((p) => p.agentId === user?.id || user?.role === 'agent');
-  const inquiries = useAppStore((s) => s.inquiries).filter((i) => i.agentId === user?.id || user?.role === 'agent');
-  const appointments = useAppStore((s) => s.appointments).filter((a) => a.agentId === user?.id || user?.role === 'agent');
+  const properties = useAppStore((s) => s.properties).filter((p) => p.agentId === user?.id);
+  const inquiries = useAppStore((s) => s.inquiries).filter((i) => i.agentId === user?.id);
+  const appointments = useAppStore((s) => s.appointments).filter((a) => a.agentId === user?.id);
   const pending = appointments.filter((a) => a.status === 'pending').length;
 
   return (

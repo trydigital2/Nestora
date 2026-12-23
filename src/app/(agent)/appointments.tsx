@@ -9,7 +9,7 @@ import { formatDateTime } from '@/utils/format';
 
 export default function AgentAppointments() {
   const user = useAppStore((s) => s.session.user);
-  const appointments = useAppStore((s) => s.appointments).filter((a) => a.agentId === user?.id || user?.role === 'agent');
+  const appointments = useAppStore((s) => s.appointments).filter((a) => a.agentId === user?.id);
   const updateAppointmentStatus = useAppStore((s) => s.updateAppointmentStatus);
 
   return (

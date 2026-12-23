@@ -18,9 +18,9 @@ export default function AgentInquiries() {
   const [status, setStatus] = useState<'all' | InquiryStatus>('all');
 
   const inquiries = useMemo(() => all
-    .filter((i) => i.agentId === user?.id || user?.role === 'agent')
+    .filter((i) => i.agentId === user?.id)
     .filter((i) => status === 'all' || i.status === status)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [all, user?.id, user?.role, status]);
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [all, user?.id, status]);
 
   return (
     <Screen padded={false}>

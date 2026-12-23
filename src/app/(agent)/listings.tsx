@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 
 export default function AgentListings() {
   const user = useAppStore((s) => s.session.user);
-  const properties = useAppStore((s) => s.properties).filter((p) => p.agentId === user?.id || user?.role === 'agent');
+  const properties = useAppStore((s) => s.properties).filter((p) => p.agentId === user?.id);
   const deleteProperty = useAppStore((s) => s.deleteProperty);
   const addListing = () => router.push('/(agent)/listing-editor' as import('expo-router').Href);
   const editListing = (id: string) => router.push({ pathname: '/(agent)/listing-editor', params: { id } });
