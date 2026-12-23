@@ -99,10 +99,16 @@ export default function PropertyDetails() {
             ))}
           </ScrollView>
           <SafeAreaView edges={['top']} style={styles.galleryTop}>
-            <Pressable style={styles.roundBtn} onPress={() => router.back()}><ArrowLeft size={20} color={Colors.light.primary} /></Pressable>
+            <Pressable style={styles.roundBtn} accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()}><ArrowLeft size={20} color={Colors.light.primary} /></Pressable>
             <View style={styles.galleryActions}>
-              <Pressable style={styles.roundBtn} onPress={onShare}><Share2 size={18} color={Colors.light.primary} /></Pressable>
-              <Pressable style={styles.roundBtn} onPress={() => toggleFavorite(property.id)}>
+              <Pressable style={styles.roundBtn} accessibilityRole="button" accessibilityLabel="Share property" onPress={onShare}><Share2 size={18} color={Colors.light.primary} /></Pressable>
+              <Pressable
+                style={styles.roundBtn}
+                accessibilityRole="button"
+                accessibilityLabel={liked ? 'Remove from saved homes' : 'Save home'}
+                accessibilityState={{ selected: liked }}
+                onPress={() => toggleFavorite(property.id)}
+              >
                 <Heart size={18} color={liked ? '#D96C6C' : Colors.light.primary} fill={liked ? '#D96C6C' : 'transparent'} />
               </Pressable>
             </View>
@@ -152,10 +158,10 @@ export default function PropertyDetails() {
                 <Text style={styles.agentName}>{property.agentName}</Text>
                 <Text style={styles.agentRole}>Property Agent</Text>
               </View>
-              <Pressable style={styles.agentAction} onPress={onCallAgent}>
+              <Pressable style={styles.agentAction} accessibilityRole="button" accessibilityLabel={`Call ${property.agentName}`} onPress={onCallAgent}>
                 <Phone size={18} color={Colors.light.primary} />
               </Pressable>
-              <Pressable style={styles.agentAction} onPress={onInquiry}>
+              <Pressable style={styles.agentAction} accessibilityRole="button" accessibilityLabel={`Message ${property.agentName}`} onPress={onInquiry}>
                 <MessageCircle size={18} color={Colors.light.primary} />
               </Pressable>
             </View>
@@ -172,7 +178,7 @@ export default function PropertyDetails() {
       </ScrollView>
 
       <SafeAreaView edges={['bottom']} style={styles.ctaBar}>
-        <Pressable style={styles.msgBtn} onPress={onInquiry}><MessageCircle size={20} color={Colors.light.primary} /></Pressable>
+        <Pressable style={styles.msgBtn} accessibilityRole="button" accessibilityLabel={`Message ${property.agentName}`} onPress={onInquiry}><MessageCircle size={20} color={Colors.light.primary} /></Pressable>
         <Button label="Schedule a visit" onPress={onSchedule} icon={<CalendarDays size={18} color="#fff" />} style={{ flex: 1 }} />
       </SafeAreaView>
     </View>
