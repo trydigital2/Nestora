@@ -49,6 +49,12 @@ export default function Notifications() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={<EmptyState icon={<Bell size={28} color={Colors.light.primary} />} title="No notifications" message="Updates about your inquiries and visits will appear here." />}
+        ListFooterComponent={items.length ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear all notifications" onPress={clearNotifications} style={styles.clear}>
+            <Trash2 size={16} color={Colors.light.danger} />
+            <Text style={styles.clearText}>Clear all</Text>
+          </Pressable>
+        ) : undefined}
         renderItem={({ item }) => (
           <Pressable
             onPress={() => open(item)}
@@ -68,12 +74,6 @@ export default function Notifications() {
           </Pressable>
         )}
       />
-      {items.length ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Clear all notifications" onPress={clearNotifications} style={styles.clear}>
-          <Trash2 size={16} color={Colors.light.danger} />
-          <Text style={styles.clearText}>Clear all</Text>
-        </Pressable>
-      ) : null}
     </Screen>
   );
 }
@@ -94,6 +94,6 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.light.primary },
   body: { ...Typography.small, color: Colors.light.textSecondary, marginTop: 4 },
   time: { ...Typography.caption, color: Colors.light.textSecondary, marginTop: 6 },
-  clear: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: Spacing.md, position: 'absolute', bottom: 0, left: 0, right: 0 },
+  clear: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: Spacing.md, marginTop: Spacing.sm },
   clearText: { ...Typography.small, color: Colors.light.danger, fontWeight: '600' },
 });
