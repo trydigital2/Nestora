@@ -28,6 +28,7 @@ export default function Notifications() {
   const open = (item: NotificationItem) => {
     markNotificationRead(item.id);
     if (item.type === 'appointment') router.push('/(buyer)/appointments' as import('expo-router').Href);
+    if (item.type === 'inquiry') router.push('/(buyer)/messages' as import('expo-router').Href);
   };
 
   return (
