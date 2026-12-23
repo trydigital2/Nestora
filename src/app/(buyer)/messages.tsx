@@ -13,7 +13,14 @@ export default function Messages() {
   const inquiries = useAppStore((s) => s.inquiries);
   const messages = useAppStore((s) => s.messages);
 
-  const items = inquiries.filter((i) => i.buyerId === user?.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const latestByInquiry = messages.reduce<Record<string, string>>((acc, message) => {
+    if (!acc[message.inquiryId] || message.createdAt > acc[message.inquiryId]) acc[message.inquiryId] = message.createdAt;
+    return acc;
+  }, {});
+
+  const items = inquiries
+    .filter((i) => i.buyerId === user?.id)
+    .sort((a, b) => (latestByInquiry[b.id] || b.createdAt).localeCompare(latestByInquiry[a.id] || a.createdAt));
 
   return (
     <Screen padded={false}>
