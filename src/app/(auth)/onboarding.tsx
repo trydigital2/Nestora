@@ -65,7 +65,7 @@ export default function Onboarding() {
               <View style={styles.brandPill}>
                 <Text style={styles.brand}>Nestora</Text>
               </View>
-              <Pressable onPress={finish} hitSlop={10}>
+              <Pressable onPress={finish} hitSlop={10} accessibilityRole="button" accessibilityLabel="Skip onboarding">
                 <Text style={styles.skip}>Skip</Text>
               </Pressable>
             </SafeAreaView>
