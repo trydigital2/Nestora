@@ -52,6 +52,10 @@ export default function PropertyDetails() {
 
   const onSchedule = () => {
     if (!user) { router.push('/(auth)/login' as import('expo-router').Href); return; }
+    if (user.role !== 'buyer') {
+      Alert.alert('Buyer account required', 'Switch to a buyer demo account to schedule visits.');
+      return;
+    }
     const when = new Date();
     when.setDate(when.getDate() + 3);
     when.setHours(11, 0, 0, 0);
