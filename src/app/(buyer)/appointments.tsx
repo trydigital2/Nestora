@@ -34,7 +34,13 @@ export default function BuyerAppointments() {
         <Text style={styles.subtitle}>Manage your property appointments.</Text>
         <View style={styles.segment}>
           {(['upcoming', 'past'] as const).map((t) => (
-            <Pressable key={t} onPress={() => setTab(t)} style={[styles.seg, tab === t && styles.segActive]}>
+            <Pressable
+              key={t}
+              onPress={() => setTab(t)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: tab === t }}
+              style={[styles.seg, tab === t && styles.segActive]}
+            >
               <Text style={[styles.segText, tab === t && styles.segTextActive]}>{t === 'upcoming' ? 'Upcoming' : 'Past'}</Text>
             </Pressable>
           ))}
@@ -62,7 +68,7 @@ function AppointmentCard({ item, onCancel }: { item: Appointment; onCancel: () =
         <View style={styles.meta}><Clock size={13} color={Colors.light.textSecondary} /><Text style={styles.metaText}>{formatDateTime(item.scheduledAt)}</Text></View>
         <Text style={styles.agent}>with {item.agentName}</Text>
         {item.status === 'pending' || item.status === 'confirmed' ? (
-          <Pressable onPress={onCancel} style={styles.cancelBtn}><Text style={styles.cancelText}>Cancel request</Text></Pressable>
+          <Pressable onPress={onCancel} accessibilityRole="button" accessibilityLabel={`Cancel visit to ${item.propertyTitle}`} style={styles.cancelBtn}><Text style={styles.cancelText}>Cancel request</Text></Pressable>
         ) : null}
       </View>
     </View>
