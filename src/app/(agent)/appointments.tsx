@@ -35,11 +35,11 @@ export default function AgentAppointments() {
               <View style={styles.timeRow}><Clock size={13} color={Colors.light.textSecondary} /><Text style={styles.time}>{formatDateTime(item.scheduledAt)}</Text></View>
               {item.status === 'pending' ? (
                 <View style={styles.actions}>
-                  <Pressable style={[styles.btn, styles.btnPrimary]} onPress={() => updateAppointmentStatus(item.id, 'confirmed')}><Text style={styles.btnPrimaryText}>Accept</Text></Pressable>
-                  <Pressable style={[styles.btn, styles.btnGhost]} onPress={() => updateAppointmentStatus(item.id, 'cancelled')}><Text style={styles.btnGhostText}>Decline</Text></Pressable>
+                  <Pressable style={[styles.btn, styles.btnPrimary]} accessibilityRole="button" accessibilityLabel={`Accept visit from ${item.buyerName}`} onPress={() => updateAppointmentStatus(item.id, 'confirmed')}><Text style={styles.btnPrimaryText}>Accept</Text></Pressable>
+                  <Pressable style={[styles.btn, styles.btnGhost]} accessibilityRole="button" accessibilityLabel={`Decline visit from ${item.buyerName}`} onPress={() => updateAppointmentStatus(item.id, 'cancelled')}><Text style={styles.btnGhostText}>Decline</Text></Pressable>
                 </View>
               ) : item.status === 'confirmed' ? (
-                <Pressable style={[styles.btn, styles.btnGhost, { alignSelf: 'flex-start', marginTop: 8 }]} onPress={() => updateAppointmentStatus(item.id, 'completed')}><Text style={styles.btnGhostText}>Mark completed</Text></Pressable>
+                <Pressable style={[styles.btn, styles.btnGhost, { alignSelf: 'flex-start', marginTop: 8 }]} accessibilityRole="button" accessibilityLabel={`Mark visit with ${item.buyerName} completed`} onPress={() => updateAppointmentStatus(item.id, 'completed')}><Text style={styles.btnGhostText}>Mark completed</Text></Pressable>
               ) : null}
             </View>
           </View>

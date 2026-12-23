@@ -49,7 +49,7 @@ export default function AgentListings() {
               <View style={styles.actions}>
                 <Pressable style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`View ${item.title}`} onPress={() => router.push(`/property/${item.id}` as import('expo-router').Href)}><Text style={styles.actionText}>View</Text></Pressable>
                 <Pressable style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`Edit ${item.title}`} onPress={() => editListing(item.id)}><Pencil size={14} color={Colors.light.primary} /><Text style={styles.actionText}>Edit</Text></Pressable>
-                <Pressable style={styles.actionBtn} onPress={() => confirmDelete(item.id)}><Trash2 size={14} color={Colors.light.danger} /><Text style={[styles.actionText, { color: Colors.light.danger }]}>Delete</Text></Pressable>
+                <Pressable style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`Delete ${item.title}`} onPress={() => confirmDelete(item.id)}><Trash2 size={14} color={Colors.light.danger} /><Text style={[styles.actionText, { color: Colors.light.danger }]}>Delete</Text></Pressable>
               </View>
             </View>
           </View>
