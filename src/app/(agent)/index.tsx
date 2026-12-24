@@ -23,10 +23,10 @@ export default function AgentDashboard() {
       </View>
 
       <View style={styles.stats}>
-        <Stat label="Listings" value={String(properties.length)} icon={<Building2 size={18} color={Colors.light.primary} />} />
-        <Stat label="Inquiries" value={String(inquiries.length)} icon={<MessageSquare size={18} color={Colors.light.primary} />} />
-        <Stat label="Pending visits" value={String(pending)} icon={<CalendarDays size={18} color={Colors.light.primary} />} />
-        <Stat label="Active" value={String(properties.filter((p) => p.status === 'approved').length)} icon={<TrendingUp size={18} color={Colors.light.primary} />} />
+        <Stat label="Listings" value={String(properties.length)} icon={<Building2 size={18} color={Colors.light.primary} />} onPress={() => router.push('/(agent)/listings' as import('expo-router').Href)} />
+        <Stat label="Inquiries" value={String(inquiries.length)} icon={<MessageSquare size={18} color={Colors.light.primary} />} onPress={() => router.push('/(agent)/inquiries' as import('expo-router').Href)} />
+        <Stat label="Pending visits" value={String(pending)} icon={<CalendarDays size={18} color={Colors.light.primary} />} onPress={() => router.push('/(agent)/appointments' as import('expo-router').Href)} />
+        <Stat label="Active" value={String(properties.filter((p) => p.status === 'approved').length)} icon={<TrendingUp size={18} color={Colors.light.primary} />} onPress={() => router.push('/(agent)/listings' as import('expo-router').Href)} />
       </View>
 
       <Pressable style={styles.createBtn} accessibilityRole="button" accessibilityLabel="Manage listings" onPress={() => router.push('/(agent)/listings' as import('expo-router').Href)}>
@@ -38,15 +38,28 @@ export default function AgentDashboard() {
       </Pressable>
 
       <View style={styles.panel}>
-        <Text style={styles.panelTitle}>Recent inquiries</Text>
+        <View style={styles.panelHeader}>
+          <Text style={styles.panelTitle}>Recent inquiries</Text>
+          {inquiries.length ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="View all inquiries" onPress={() => router.push('/(agent)/inquiries' as import('expo-router').Href)}>
+              <Text style={styles.panelLink}>See all</Text>
+            </Pressable>
+          ) : null}
+        </View>
         {inquiries.slice(0, 3).map((inq) => (
-          <View key={inq.id} style={styles.inqRow}>
+          <Pressable
+            key={inq.id}
+            style={({ pressed }) => [styles.inqRow, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={`Open inquiry from ${inq.buyerName}`}
+            onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: inq.id } })}
+          >
             <View style={{ flex: 1 }}>
               <Text style={styles.inqName}>{inq.buyerName}</Text>
               <Text style={styles.inqMsg} numberOfLines={1}>{inq.message}</Text>
             </View>
             <Text style={styles.inqStatus}>{inq.status}</Text>
-          </View>
+          </Pressable>
         ))}
         {inquiries.length === 0 ? <Text style={styles.empty}>No inquiries yet.</Text> : null}
       </View>
@@ -54,8 +67,14 @@ export default function AgentDashboard() {
   );
 }
 
-function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
-  return <View style={styles.stat}><View style={styles.statIcon}>{icon}</View><Text style={styles.statValue}>{value}</Text><Text style={styles.statLabel}>{label}</Text></View>;
+function Stat({ label, value, icon, onPress }: { label: string; value: string; icon: React.ReactNode; onPress?: () => void }) {
+  return (
+    <Pressable style={({ pressed }) => [styles.stat, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={onPress}>
+      <View style={styles.statIcon}>{icon}</View>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -73,7 +92,10 @@ const styles = StyleSheet.create({
   createTitle: { color: '#fff', fontSize: 16, fontWeight: '700' },
   createSub: { color: '#D7E3DE', ...Typography.small, marginTop: 2 },
   panel: { marginTop: Spacing.xl, backgroundColor: Colors.light.surface, borderRadius: Radius.lg, padding: Spacing.lg, borderWidth: 1, borderColor: Colors.light.border, gap: Spacing.md },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   panelTitle: { ...Typography.h3, color: Colors.light.text },
+  panelLink: { ...Typography.small, color: Colors.light.primary, fontWeight: '700' },
+  pressed: { opacity: 0.8 },
   inqRow: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F0F2EF' },
   inqName: { ...Typography.bodyMedium, color: Colors.light.text },
   inqMsg: { ...Typography.small, color: Colors.light.textSecondary, marginTop: 2 },
