@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { ListingForm } from '@/features/listings/ListingForm';
 import type { ListingFormValues } from '@/features/listings/schemas';
+import { EmptyState } from '@/components/common/EmptyState';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 import type { Property } from '@/types';
@@ -15,8 +16,12 @@ export default function ListingEditor() {
   const property = useAppStore((s) => s.properties.find((p) => p.id === id));
   const user = useAppStore((s) => s.session.user);
   const upsertProperty = useAppStore((s) => s.upsertProperty);
+  const isMissing = Boolean(id && !property);
+  const unauthorized = Boolean(property && property.agentId !== user?.id) || user?.role !== 'agent';
 
   const save = (values: ListingFormValues) => {
+    if (unauthorized) return;
+    const resubmitted = property?.status === 'rejected';
     const next: Property = {
       id: property?.id || `p_${Date.now()}`,
       title: values.title.trim(),
@@ -43,13 +48,15 @@ export default function ListingEditor() {
       agentName: property?.agentName || user?.fullName || 'Nestora Agent',
       agentAvatar: property?.agentAvatar || user?.avatarUrl,
       agentPhone: property?.agentPhone || user?.phone,
-      status: property?.status || 'pending',
+      status: resubmitted ? 'pending' : (property?.status || 'pending'),
       isFeatured: property?.isFeatured,
       isPopular: property?.isPopular,
       createdAt: property?.createdAt || new Date().toISOString(),
     };
     upsertProperty(next);
-    Alert.alert(property ? 'Listing updated' : 'Listing created', property ? 'Your changes were saved.' : 'Your listing was sent for approval.', [
+    const title = !property ? 'Listing created' : resubmitted ? 'Listing resubmitted' : 'Listing updated';
+    const message = !property || resubmitted ? 'Your listing was sent for approval.' : 'Your changes were saved.';
+    Alert.alert(title, message, [
       { text: 'Done', onPress: () => router.back() },
     ]);
   };
@@ -65,7 +72,13 @@ export default function ListingEditor() {
           <Text style={styles.subtitle}>{property ? 'Update the details buyers see.' : 'Add the details buyers will see.'}</Text>
         </View>
       </View>
-      <ListingForm property={property} onSubmit={save} />
+      {isMissing ? (
+        <EmptyState title="Listing not found" message="This listing could not be found." actionLabel="Go back" onAction={() => router.back()} />
+      ) : unauthorized ? (
+        <EmptyState title="Access restricted" message="Only the listing owner can edit this property." actionLabel="Go back" onAction={() => router.back()} />
+      ) : (
+        <ListingForm property={property} onSubmit={save} />
+      )}
     </SafeAreaView>
   );
 }

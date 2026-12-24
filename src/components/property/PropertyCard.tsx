@@ -18,7 +18,12 @@ export function PropertyCard({ property, onPress, compact }: Props) {
   const liked = favorites.includes(property.id);
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, compact && styles.cardCompact, pressed && styles.pressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${property.title}, ${formatPrice(property.price, property.listingType, property.currency)}, ${property.city}`}
+      style={({ pressed }) => [styles.card, compact && styles.cardCompact, pressed && styles.pressed]}
+    >
       <View style={styles.imageWrap}>
         <Image source={{ uri: property.coverImage }} style={styles.image} contentFit="cover" transition={200} />
         <View style={styles.badge}>
