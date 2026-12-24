@@ -103,7 +103,7 @@ export const useAppStore = create<AppState>((set) => ({
     const inquiry = useAppStore.getState().inquiries.find((i) => i.id === inquiryId);
     if (!inquiry) return null;
     const sender = useAppStore.getState().session.user;
-    if (!sender) return null;
+    if (!sender || (sender.id !== inquiry.buyerId && sender.id !== inquiry.agentId)) return null;
     const message: Message = {
       id: newId('msg'),
       inquiryId,
@@ -115,7 +115,7 @@ export const useAppStore = create<AppState>((set) => ({
     const recipientId = sender.id === inquiry.buyerId ? inquiry.agentId : inquiry.buyerId;
     set((s) => ({
       messages: [...s.messages, message],
-      inquiries: s.inquiries.map((i) => (i.id === inquiryId ? { ...i, status: 'responded' as const } : i)),
+      inquiries: s.inquiries.map((i) => (i.id === inquiryId && sender.id === i.agentId ? { ...i, status: 'responded' as const } : i)),
       notifications: [makeNotification(recipientId, 'New message', `${sender.fullName} sent a message about ${inquiry.propertyTitle}.`, 'inquiry'), ...s.notifications],
     }));
     return message;
