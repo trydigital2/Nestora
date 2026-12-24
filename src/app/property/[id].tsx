@@ -17,13 +17,17 @@ export default function PropertyDetails() {
   const property = useAppStore((s) => s.properties.find((p) => p.id === id));
   const properties = useAppStore((s) => s.properties);
   const favorites = useAppStore((s) => s.favorites);
+  const inquiries = useAppStore((s) => s.inquiries);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const addInquiry = useAppStore((s) => s.addInquiry);
   const addAppointment = useAppStore((s) => s.addAppointment);
   const user = useAppStore((s) => s.session.user);
   const [activeImage, setActiveImage] = useState(0);
 
-  const similar = useMemo(() => properties.filter((p) => p.id !== id && (p.city === property?.city || p.propertyType === property?.propertyType)).slice(0, 3), [properties, id, property]);
+  const similar = useMemo(
+    () => properties.filter((p) => p.status === 'approved' && p.id !== id && (p.city === property?.city || p.propertyType === property?.propertyType)).slice(0, 3),
+    [properties, id, property],
+  );
 
   if (!property) {
     return <SafeAreaView style={styles.safe}><View style={styles.missing}><Text style={styles.missingText}>Property not found.</Text><Button label="Go back" onPress={() => router.back()} /></View></SafeAreaView>;
@@ -36,6 +40,15 @@ export default function PropertyDetails() {
 
   const onInquiry = () => {
     if (!user) { router.push('/(auth)/login' as import('expo-router').Href); return; }
+    if (user.role !== 'buyer') {
+      Alert.alert('Buyer account required', 'Switch to a buyer demo account to message agents.');
+      return;
+    }
+    const existing = inquiries.find((i) => i.propertyId === property.id && i.buyerId === user.id);
+    if (existing) {
+      router.push({ pathname: '/conversation/[id]', params: { id: existing.id } });
+      return;
+    }
     const inquiry = addInquiry({
       propertyId: property.id,
       propertyTitle: property.title,
@@ -122,6 +135,8 @@ export default function PropertyDetails() {
           <View style={styles.badgeRow}>
             <View style={styles.typeBadge}><Text style={styles.typeBadgeText}>For {property.listingType === 'sale' ? 'Sale' : 'Rent'}</Text></View>
             <Text style={styles.typeText}>{property.propertyType}</Text>
+            <Text style={styles.typeDot}>·</Text>
+            <Text style={styles.typeText}>{property.furnishing.replace('-', ' ')}</Text>
           </View>
           <Text style={styles.price}>{formatPrice(property.price, property.listingType, property.currency)}</Text>
           <Text style={styles.title}>{property.title}</Text>
@@ -142,6 +157,16 @@ export default function PropertyDetails() {
               ))}
             </View>
           </Section>
+
+          {property.features.length ? (
+            <Section title="Highlights">
+              <View style={styles.chips}>
+                {property.features.map((f) => (
+                  <View key={f} style={styles.chip}><Text style={styles.chipText}>{f}</Text></View>
+                ))}
+              </View>
+            </Section>
+          ) : null}
 
           <Section title="Location">
             <View style={styles.mapPlaceholder}>
@@ -209,6 +234,7 @@ const styles = StyleSheet.create({
   typeBadge: { backgroundColor: '#EAF0EC', paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.pill },
   typeBadgeText: { ...Typography.caption, color: Colors.light.primary, fontWeight: '700' },
   typeText: { ...Typography.caption, color: Colors.light.textSecondary, textTransform: 'capitalize' },
+  typeDot: { ...Typography.caption, color: Colors.light.textSecondary },
   price: { fontSize: 30, lineHeight: 36, fontWeight: '700', color: Colors.light.primary, marginTop: 4 },
   title: { ...Typography.h2, color: Colors.light.text },
   locationRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
