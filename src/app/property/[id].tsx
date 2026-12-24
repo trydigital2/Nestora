@@ -9,6 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { formatPrice } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
 import { PropertyCard } from '@/components/property/PropertyCard';
+import { VisitScheduleModal } from '@/components/property/VisitScheduleModal';
 
 const { width } = Dimensions.get('window');
 
@@ -23,6 +24,7 @@ export default function PropertyDetails() {
   const addAppointment = useAppStore((s) => s.addAppointment);
   const user = useAppStore((s) => s.session.user);
   const [activeImage, setActiveImage] = useState(0);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
 
   const similar = useMemo(
     () => properties.filter((p) => p.status === 'approved' && p.id !== id && (p.city === property?.city || p.propertyType === property?.propertyType)).slice(0, 3),
@@ -69,9 +71,11 @@ export default function PropertyDetails() {
       Alert.alert('Buyer account required', 'Switch to a buyer demo account to schedule visits.');
       return;
     }
-    const when = new Date();
-    when.setDate(when.getDate() + 3);
-    when.setHours(11, 0, 0, 0);
+    setScheduleOpen(true);
+  };
+
+  const confirmSchedule = (scheduledAt: string, note: string) => {
+    if (!user) return;
     addAppointment({
       propertyId: property.id,
       propertyTitle: property.title,
@@ -81,9 +85,10 @@ export default function PropertyDetails() {
       buyerName: user.fullName,
       agentId: property.agentId,
       agentName: property.agentName,
-      scheduledAt: when.toISOString(),
-      note: 'Property tour request from app.',
+      scheduledAt,
+      note: note || 'Property tour request from app.',
     });
+    setScheduleOpen(false);
     Alert.alert('Visit requested', 'Your visit request was created. See it in the Visits tab.');
     router.push('/(buyer)/appointments' as import('expo-router').Href);
   };
@@ -206,6 +211,13 @@ export default function PropertyDetails() {
         <Pressable style={styles.msgBtn} accessibilityRole="button" accessibilityLabel={`Message ${property.agentName}`} onPress={onInquiry}><MessageCircle size={20} color={Colors.light.primary} /></Pressable>
         <Button label="Schedule a visit" onPress={onSchedule} icon={<CalendarDays size={18} color="#fff" />} style={{ flex: 1 }} />
       </SafeAreaView>
+
+      <VisitScheduleModal
+        visible={scheduleOpen}
+        propertyTitle={property.title}
+        onClose={() => setScheduleOpen(false)}
+        onConfirm={confirmSchedule}
+      />
     </View>
   );
 }
