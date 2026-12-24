@@ -10,13 +10,15 @@ import { EmptyState } from '@/components/common/EmptyState';
 export default function Favorites() {
   const properties = useAppStore((s) => s.properties);
   const favorites = useAppStore((s) => s.favorites);
-  const saved = properties.filter((p) => favorites.includes(p.id));
+  const saved = properties.filter((p) => p.status === 'approved' && favorites.includes(p.id));
 
   return (
     <Screen padded={false}>
       <View style={styles.header}>
         <Text style={styles.title}>Saved homes</Text>
-        <Text style={styles.subtitle}>Properties you&apos;ve kept close.</Text>
+        <Text style={styles.subtitle}>
+          {saved.length ? `${saved.length} saved home${saved.length === 1 ? '' : 's'}` : "Properties you've kept close."}
+        </Text>
       </View>
       <FlatList
         data={saved}
