@@ -21,7 +21,10 @@ export const listingSchema = z.object({
   postalCode: z.string().trim().min(3, 'Enter a postal code'),
   amenities: z.string(),
   features: z.string(),
-  imageUrl: z.string().trim().url('Enter a valid image URL'),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine((value) => /^(https?|file|content):\/\/.+/i.test(value) || value.startsWith('data:image/'), 'Enter a valid image URL or pick a photo'),
 });
 
 export type ListingFormValues = z.infer<typeof listingSchema>;

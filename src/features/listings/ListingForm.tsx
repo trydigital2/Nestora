@@ -1,6 +1,9 @@
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'expo-image';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImagePlus } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
@@ -60,6 +63,23 @@ export function ListingForm({ property, onSubmit }: { property?: Property; onSub
     defaultValues: valuesFromProperty(property),
   });
 
+  const pickCoverPhoto = async (onChange: (uri: string) => void) => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Permission needed', 'Allow photo library access to pick a property cover photo.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [16, 10],
+      quality: 0.85,
+    });
+    if (!result.canceled && result.assets[0]?.uri) {
+      onChange(result.assets[0].uri);
+    }
+  };
+
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Controller control={control} name="title" render={({ field }) => <Input label="Listing title" value={field.value} onChangeText={field.onChange} error={errors.title?.message} placeholder="e.g. The Verdant Residence" />} />
@@ -91,7 +111,26 @@ export function ListingForm({ property, onSubmit }: { property?: Property; onSub
 
       <Controller control={control} name="amenities" render={({ field }) => <Input label="Amenities" value={field.value} onChangeText={field.onChange} hint="Separate multiple amenities with commas" placeholder="Parking, Gym, Garden" />} />
       <Controller control={control} name="features" render={({ field }) => <Input label="Features" value={field.value} onChangeText={field.onChange} hint="Separate multiple features with commas" placeholder="Corner Unit, Park View" />} />
-      <Controller control={control} name="imageUrl" render={({ field }) => <Input label="Cover image URL" value={field.value} onChangeText={field.onChange} error={errors.imageUrl?.message} autoCapitalize="none" />} />
+      <Controller
+        control={control}
+        name="imageUrl"
+        render={({ field }) => (
+          <View style={styles.group}>
+            <Text style={styles.label}>Cover photo</Text>
+            {field.value ? <Image source={{ uri: field.value }} style={styles.preview} contentFit="cover" /> : null}
+            <Pressable
+              onPress={() => pickCoverPhoto(field.onChange)}
+              accessibilityRole="button"
+              accessibilityLabel="Choose cover photo from library"
+              style={({ pressed }) => [styles.photoBtn, pressed && styles.optionPressed]}
+            >
+              <ImagePlus size={18} color={Colors.light.primary} />
+              <Text style={styles.photoBtnText}>Choose photo from library</Text>
+            </Pressable>
+            <Input label="Or paste image URL" value={field.value} onChangeText={field.onChange} error={errors.imageUrl?.message} autoCapitalize="none" />
+          </View>
+        )}
+      />
 
       <Button label={property ? 'Save changes' : 'Create listing'} onPress={handleSubmit(onSubmit)} fullWidth style={styles.submit} />
     </ScrollView>
@@ -140,5 +179,8 @@ const styles = StyleSheet.create({
   optionLabel: { ...Typography.caption, color: Colors.light.text, textTransform: 'capitalize' },
   optionLabelSelected: { color: '#FFFFFF' },
   error: { ...Typography.caption, color: '#C85C5C' },
+  preview: { width: '100%', height: 180, borderRadius: Radius.lg, backgroundColor: '#DDE3DE' },
+  photoBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: Radius.md, backgroundColor: '#EDF2EE', borderWidth: 1, borderColor: '#DCE7E0' },
+  photoBtnText: { ...Typography.small, color: Colors.light.primary, fontWeight: '700' },
   submit: { marginTop: Spacing.lg },
 });
