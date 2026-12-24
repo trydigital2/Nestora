@@ -33,10 +33,10 @@ The current repository includes a **working Phase 1 demo build** with local samp
 - [x] Browse featured, recommended, and recently added properties (Buy/Rent/All).
 - [x] Search properties by location, property name, or keyword.
 - [x] Filter listings by city, listing type, property type, bedrooms, and sort order.
-- [x] View property details: image gallery, price, location, specs, amenities, agent info.
+- [x] View property details: image gallery, price, location, specs, amenities, highlights, agent info.
 - [x] Save and remove favorite properties.
-- [x] Contact an agent (creates a local demo inquiry).
-- [x] Schedule a property visit and view upcoming/past visits.
+- [x] Contact an agent (reuses or creates a local demo inquiry thread).
+- [x] Schedule a property visit with date, time slot, and note, and view upcoming/past visits.
 - [x] Manage profile and sign out.
 - [x] Message agents from property inquiries and revisit conversations.
 - [x] Notification center with unread tracking.
@@ -45,8 +45,8 @@ The current repository includes a **working Phase 1 demo build** with local samp
 
 ### Agent / Owner
 - [x] Agent dashboard with listing/inquiry/visit stats.
-- [x] Create and edit property listings with a validated form.
-- [x] View and delete own listings.
+- [x] Create and edit property listings with a validated form and library cover photo picker.
+- [x] View, filter by status, and delete own listings.
 - [x] View and filter customer inquiries by status, and reply in a threaded conversation.
 - [x] Accept, decline, and complete visit requests.
 - [x] Agent profile with demo role switching.
@@ -54,8 +54,8 @@ The current repository includes a **working Phase 1 demo build** with local samp
 - [ ] Listing performance analytics (planned).
 
 ### Admin
-- [x] Admin dashboard overview (total/pending/approved listings).
-- [x] Review approval queue stats and approve or reject pending property listings.
+- [x] Admin dashboard overview (total/pending/approved/rejected listings).
+- [x] Filter moderation queue by status and approve or reject property listings with agent notifications.
 - [ ] User and agent management (planned).
 - [ ] Reported property moderation (planned).
 - [ ] Platform analytics/monitoring (planned).
