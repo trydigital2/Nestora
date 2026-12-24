@@ -5,6 +5,7 @@ import { Bell, MapPin, Search, SlidersHorizontal, ChevronDown } from 'lucide-rea
 import { Screen } from '@/components/ui/Screen';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
+import type { PropertyType } from '@/types';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { IconBadge } from '@/components/ui/IconBadge';
@@ -32,16 +33,21 @@ export default function BuyerHome() {
   const recent = [...filtered].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 4);
 
   const openExplore = () => {
-    setSearch({ mode, query: '' });
+    setSearch({
+      mode,
+      propertyType: category === 'All' ? 'all' : (category.toLowerCase() as PropertyType),
+    });
     router.push('/(buyer)/explore' as import('expo-router').Href);
   };
 
   const selectCategory = (value: string) => {
     setCategory(value);
-    if (value !== 'All') {
-      setSearch({ mode, query: value === 'Townhouse' ? 'townhouse' : value.toLowerCase() });
-      router.push('/(buyer)/explore' as import('expo-router').Href);
+    if (value === 'All') {
+      setSearch({ propertyType: 'all' });
+      return;
     }
+    setSearch({ mode, propertyType: value.toLowerCase() as PropertyType, query: '' });
+    router.push('/(buyer)/explore' as import('expo-router').Href);
   };
 
   return (

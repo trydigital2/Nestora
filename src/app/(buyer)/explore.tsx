@@ -15,11 +15,8 @@ export default function Explore() {
   const properties = useAppStore((s) => s.properties);
   const search = useAppStore((s) => s.search);
   const setSearch = useAppStore((s) => s.setSearch);
-  const [query, setQuery] = useState(search.query);
-  const [mode, setMode] = useState<'all' | 'sale' | 'rent'>(search.mode);
-  const [type, setType] = useState<(typeof types)[number]>('all');
+  const { query, mode, city, propertyType: type } = search;
   const [showFilters, setShowFilters] = useState(false);
-  const [city, setCity] = useState(search.city || 'All locations');
   const [minBeds, setMinBeds] = useState(0);
   const [sort, setSort] = useState<'newest' | 'price_low' | 'price_high'>('newest');
 
@@ -41,16 +38,13 @@ export default function Explore() {
     return list;
   }, [properties, mode, type, city, minBeds, query, sort]);
 
-  const applyMode = (m: 'all' | 'sale' | 'rent') => { setMode(m); setSearch({ mode: m }); };
-  const applyCity = (value: string) => { setCity(value); setSearch({ city: value }); };
+  const applyMode = (m: 'all' | 'sale' | 'rent') => setSearch({ mode: m });
+  const applyCity = (value: string) => setSearch({ city: value });
+  const applyType = (value: (typeof types)[number]) => setSearch({ propertyType: value });
   const clearFilters = () => {
-    setQuery('');
-    setMode('all');
-    setType('all');
-    setCity('All locations');
     setMinBeds(0);
     setSort('newest');
-    setSearch({ query: '', mode: 'all', city: 'All locations' });
+    setSearch({ query: '', mode: 'all', city: 'All locations', propertyType: 'all' });
   };
 
   return (
@@ -63,7 +57,7 @@ export default function Explore() {
             <Input
               placeholder="City, neighborhood, or keyword"
               value={query}
-              onChangeText={(v) => { setQuery(v); setSearch({ query: v }); }}
+              onChangeText={(v) => setSearch({ query: v })}
               rightIcon={<Search size={18} color={Colors.light.textSecondary} />}
               containerStyle={{ flex: 1 }}
             />
@@ -113,7 +107,7 @@ export default function Explore() {
               <Text style={styles.filterLabel}>Property type</Text>
               <View style={styles.chips}>
                 {types.map((t) => (
-                  <Pressable key={t} onPress={() => setType(t)} accessibilityRole="button" accessibilityState={{ selected: type === t }} style={[styles.chip, type === t && styles.chipActive]}>
+                  <Pressable key={t} onPress={() => applyType(t)} accessibilityRole="button" accessibilityState={{ selected: type === t }} style={[styles.chip, type === t && styles.chipActive]}>
                     <Text style={[styles.chipText, type === t && styles.chipTextActive]}>{t === 'all' ? 'Any' : t}</Text>
                   </Pressable>
                 ))}

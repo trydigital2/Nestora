@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { AppPreferences, Appointment, Inquiry, Message, NotificationItem, Profile, Property, Role } from '@/types';
+import type { AppPreferences, Appointment, Inquiry, Message, NotificationItem, Profile, Property, PropertyType, Role } from '@/types';
 import { mockAppointments, mockInquiries, mockMessages, mockNotifications, mockProperties } from '@/constants/mock-data';
 
 interface AppState {
@@ -11,7 +11,7 @@ interface AppState {
   notifications: NotificationItem[];
   messages: Message[];
   preferences: AppPreferences;
-  search: { query: string; mode: 'all' | 'sale' | 'rent'; city: string };
+  search: { query: string; mode: 'all' | 'sale' | 'rent'; city: string; propertyType: 'all' | PropertyType };
   signInDemo: (role: Role, overrides?: Partial<Profile>) => void;
   signOut: () => void;
   completeOnboarding: () => void;
@@ -59,7 +59,7 @@ export const useAppStore = create<AppState>((set) => ({
   notifications: mockNotifications,
   messages: mockMessages,
   preferences: defaultPreferences,
-  search: { query: '', mode: 'all', city: 'All locations' },
+  search: { query: '', mode: 'all', city: 'All locations', propertyType: 'all' },
   signInDemo: (role, overrides) =>
     set({
       session: {
@@ -141,7 +141,7 @@ export const useAppStore = create<AppState>((set) => ({
       appointments: mockAppointments,
       notifications: mockNotifications,
       messages: mockMessages,
-      search: { query: '', mode: 'all', city: 'All locations' },
+      search: { query: '', mode: 'all', city: 'All locations', propertyType: 'all' },
       session: s.session,
     })),
   setSearch: (patch) => set((s) => ({ search: { ...s.search, ...patch } })),
