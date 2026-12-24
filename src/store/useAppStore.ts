@@ -21,6 +21,7 @@ interface AppState {
   updateAppointmentStatus: (id: string, status: Appointment['status']) => void;
   sendMessage: (inquiryId: string, text: string) => Message | null;
   upsertProperty: (property: Property) => void;
+  reviewProperty: (id: string, status: 'approved' | 'rejected') => void;
   deleteProperty: (id: string) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
@@ -122,10 +123,25 @@ export const useAppStore = create<AppState>((set) => ({
   },
   upsertProperty: (property) =>
     set((s) => {
-      const exists = s.properties.some((p) => p.id === property.id);
+      const existing = s.properties.find((p) => p.id === property.id);
+      const notifyAdmin = !existing || (existing.status === 'rejected' && property.status === 'pending');
       return {
-        properties: exists ? s.properties.map((p) => (p.id === property.id ? property : p)) : [property, ...s.properties],
-        notifications: exists ? s.notifications : [makeNotification('ad1', 'New listing', `${property.title} is waiting for approval.`, 'listing'), ...s.notifications],
+        properties: existing ? s.properties.map((p) => (p.id === property.id ? property : p)) : [property, ...s.properties],
+        notifications: notifyAdmin ? [makeNotification('ad1', 'New listing', `${property.title} is waiting for approval.`, 'listing'), ...s.notifications] : s.notifications,
+      };
+    }),
+  reviewProperty: (id, status) =>
+    set((s) => {
+      if (s.session.user?.role !== 'admin') return s;
+      const property = s.properties.find((p) => p.id === id);
+      if (!property || property.status === status) return s;
+      const title = status === 'approved' ? 'Listing approved' : 'Listing rejected';
+      const body = status === 'approved'
+        ? `${property.title} is now live on Nestora.`
+        : `${property.title} needs updates before approval.`;
+      return {
+        properties: s.properties.map((p) => (p.id === id ? { ...p, status } : p)),
+        notifications: [makeNotification(property.agentId, title, body, 'listing'), ...s.notifications],
       };
     }),
   deleteProperty: (id) => set((s) => ({ properties: s.properties.filter((p) => p.id !== id), favorites: s.favorites.filter((f) => f !== id) })),
