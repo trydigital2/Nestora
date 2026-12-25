@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -61,11 +62,14 @@ function AppointmentCard({ item, onCancel }: { item: Appointment; onCancel: () =
   const statusColor = item.status === 'confirmed' ? '#4F8A6A' : item.status === 'pending' ? '#B8892E' : item.status === 'cancelled' ? '#C85C5C' : Colors.light.textSecondary;
   return (
     <View style={styles.card}>
-      <Image source={{ uri: item.propertyImage }} style={styles.image} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`View ${item.propertyTitle}`} onPress={() => router.push(`/property/${item.propertyId}` as import('expo-router').Href)}>
+        <Image source={{ uri: item.propertyImage }} style={styles.image} />
+      </Pressable>
       <View style={styles.cardBody}>
         <View style={styles.row}><Text style={styles.cardTitle} numberOfLines={1}>{item.propertyTitle}</Text><Text style={[styles.status, { color: statusColor }]}>{item.status.replace('_', ' ')}</Text></View>
         <View style={styles.meta}><MapPin size={13} color={Colors.light.textSecondary} /><Text style={styles.metaText} numberOfLines={1}>{item.propertyAddress}</Text></View>
         <View style={styles.meta}><Clock size={13} color={Colors.light.textSecondary} /><Text style={styles.metaText}>{formatDateTime(item.scheduledAt)}</Text></View>
+        {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
         <Text style={styles.agent}>with {item.agentName}</Text>
         {item.status === 'pending' || item.status === 'confirmed' ? (
           <Pressable onPress={onCancel} accessibilityRole="button" accessibilityLabel={`Cancel visit to ${item.propertyTitle}`} style={styles.cancelBtn}><Text style={styles.cancelText}>Cancel request</Text></Pressable>
@@ -93,6 +97,7 @@ const styles = StyleSheet.create({
   status: { ...Typography.caption, fontWeight: '700', textTransform: 'capitalize' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metaText: { ...Typography.small, color: Colors.light.textSecondary, flex: 1 },
+  note: { ...Typography.small, color: Colors.light.textSecondary, backgroundColor: '#F6F7F4', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, marginTop: 4 },
   agent: { ...Typography.caption, color: Colors.light.primary, marginTop: 4, fontWeight: '600' },
   cancelBtn: { alignSelf: 'flex-start', marginTop: 6 },
   cancelText: { ...Typography.small, color: Colors.light.danger, fontWeight: '600' },
