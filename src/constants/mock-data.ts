@@ -1,6 +1,12 @@
 import type { Appointment, Inquiry, Message, NotificationItem, Property } from '@/types';
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+const daysFromNow = (days: number, hour = 11) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setHours(hour, 0, 0, 0);
+  return date.toISOString();
+};
 
 export const mockProperties: Property[] = [
   {
@@ -213,6 +219,73 @@ export const mockProperties: Property[] = [
     isPopular: false,
     createdAt: '2026-04-12T10:00:00Z',
   },
+  {
+    id: 'p7',
+    title: 'Skyline Glass Condo',
+    description: 'Sunlit high-rise condo featuring panoramic bay views, concierge service, and private terrace access near transit and waterfront dining.',
+    listingType: 'sale',
+    propertyType: 'condo',
+    price: 690000,
+    currency: 'USD',
+    address: '210 Embarcadero Way',
+    city: 'San Francisco',
+    state: 'CA',
+    postalCode: '94105',
+    latitude: 37.7936,
+    longitude: -122.393,
+    bedrooms: 2,
+    bathrooms: 2,
+    areaSqft: 1340,
+    furnishing: 'semi-furnished',
+    amenities: ['Concierge', 'Gym', 'Parking', 'Elevator', 'Security'],
+    features: ['Bay View', 'Floor-to-Ceiling Glass', 'Private Terrace'],
+    images: [
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200&q=80&auto=format&fit=crop',
+    ],
+    coverImage: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80&auto=format&fit=crop',
+    agentId: 'a1',
+    agentName: 'Sophia Bennett',
+    agentAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop',
+    agentPhone: '+14155550132',
+    status: 'approved',
+    isFeatured: true,
+    isPopular: true,
+    createdAt: hoursAgo(36),
+  },
+  {
+    id: 'p8',
+    title: 'Pinehurst Courtyard Suite',
+    description: 'Quiet garden-level suite with bespoke woodwork, courtyard patio, and dedicated workspace ready for admin review.',
+    listingType: 'rent',
+    propertyType: 'apartment',
+    price: 2950,
+    currency: 'USD',
+    address: '84 Pinehurst Street',
+    city: 'Seattle',
+    state: 'WA',
+    postalCode: '98125',
+    latitude: 47.7126,
+    longitude: -122.3175,
+    bedrooms: 2,
+    bathrooms: 1,
+    areaSqft: 1050,
+    furnishing: 'furnished',
+    amenities: ['Garden', 'Laundry', 'Workspace', 'Pet Friendly'],
+    features: ['Courtyard Patio', 'Quiet Street'],
+    images: [
+      'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1200&q=80&auto=format&fit=crop',
+    ],
+    coverImage: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1200&q=80&auto=format&fit=crop',
+    agentId: 'a1',
+    agentName: 'Sophia Bennett',
+    agentAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop',
+    agentPhone: '+14155550132',
+    status: 'pending',
+    isFeatured: false,
+    isPopular: false,
+    createdAt: hoursAgo(5),
+  },
 ];
 
 export const mockAppointments: Appointment[] = [
@@ -226,10 +299,25 @@ export const mockAppointments: Appointment[] = [
     buyerName: 'Alex Morgan',
     agentId: 'a1',
     agentName: 'Sophia Bennett',
-    scheduledAt: '2026-04-20T14:00:00Z',
+    scheduledAt: daysFromNow(2, 14),
     note: 'Interested in parking and HOA details.',
     status: 'confirmed',
-    createdAt: '2026-04-10T10:00:00Z',
+    createdAt: hoursAgo(24),
+  },
+  {
+    id: 'apt3',
+    propertyId: 'p7',
+    propertyTitle: 'Skyline Glass Condo',
+    propertyImage: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80&auto=format&fit=crop',
+    propertyAddress: '210 Embarcadero Way, San Francisco',
+    buyerId: 'b1',
+    buyerName: 'Alex Morgan',
+    agentId: 'a1',
+    agentName: 'Sophia Bennett',
+    scheduledAt: daysFromNow(4, 11),
+    note: 'Would like to tour the terrace and gym.',
+    status: 'pending',
+    createdAt: hoursAgo(4),
   },
   {
     id: 'apt2',
@@ -241,10 +329,10 @@ export const mockAppointments: Appointment[] = [
     buyerName: 'Alex Morgan',
     agentId: 'a1',
     agentName: 'Sophia Bennett',
-    scheduledAt: '2026-04-08T11:00:00Z',
+    scheduledAt: daysFromNow(-7, 11),
     note: 'Would like to see natural light in morning.',
     status: 'completed',
-    createdAt: '2026-04-02T10:00:00Z',
+    createdAt: daysFromNow(-12, 10),
   },
 ];
 
