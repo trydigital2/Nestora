@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
-import { Alert, Dimensions, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Dimensions, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Heart, Share2, MapPin, BedDouble, Bath, Maximize, Phone, MessageCircle, CalendarDays, CheckCircle2 } from 'lucide-react-native';
+import { ArrowLeft, Heart, Share2, MapPin, BedDouble, Bath, Maximize, Phone, MessageCircle, CalendarDays, CheckCircle2, ExternalLink } from 'lucide-react-native';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 import { formatPrice } from '@/utils/format';
@@ -107,6 +107,19 @@ export default function PropertyDetails() {
     await Linking.openURL(url);
   };
 
+  const onOpenMaps = async () => {
+    const query = encodeURIComponent(`${property.address}, ${property.city}, ${property.state}`);
+    const coords = `${property.latitude},${property.longitude}`;
+    const url = Platform.OS === 'ios'
+      ? `https://maps.apple.com/?ll=${coords}&q=${query}`
+      : `https://www.google.com/maps/search/?api=1&query=${coords}`;
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('Location', `${property.address}, ${property.city}, ${property.state}`);
+    }
+  };
+
   return (
     <View style={styles.safe}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
@@ -174,11 +187,15 @@ export default function PropertyDetails() {
           ) : null}
 
           <Section title="Location">
-            <View style={styles.mapPlaceholder}>
+            <Pressable style={styles.mapPlaceholder} accessibilityRole="button" accessibilityLabel={`Open ${property.address} in maps`} onPress={onOpenMaps}>
               <MapPin size={24} color={Colors.light.primary} />
-              <Text style={styles.mapTitle}>{property.city}, {property.state}</Text>
-              <Text style={styles.mapSub}>Map view requires platform map setup. Coordinates: {property.latitude.toFixed(4)}, {property.longitude.toFixed(4)}</Text>
-            </View>
+              <Text style={styles.mapTitle}>{property.address}, {property.city}, {property.state}</Text>
+              <Text style={styles.mapSub}>Coordinates: {property.latitude.toFixed(4)}, {property.longitude.toFixed(4)}</Text>
+              <View style={styles.mapBtn}>
+                <Text style={styles.mapBtnText}>Open in Maps</Text>
+                <ExternalLink size={14} color={Colors.light.primary} />
+              </View>
+            </Pressable>
           </Section>
 
           <Section title="Listed by">
@@ -263,8 +280,10 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: Colors.light.surface, paddingHorizontal: 12, paddingVertical: 10, borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.light.border },
   chipText: { ...Typography.small, color: Colors.light.text },
   mapPlaceholder: { backgroundColor: '#EDF2EE', borderRadius: Radius.lg, padding: Spacing.xl, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#DCE7E0' },
-  mapTitle: { ...Typography.bodyMedium, color: Colors.light.text },
+  mapTitle: { ...Typography.bodyMedium, color: Colors.light.text, textAlign: 'center' },
   mapSub: { ...Typography.caption, color: Colors.light.textSecondary, textAlign: 'center' },
+  mapBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.pill, backgroundColor: Colors.light.surface, borderWidth: 1, borderColor: '#DCE7E0' },
+  mapBtnText: { ...Typography.caption, color: Colors.light.primary, fontWeight: '700' },
   agentCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, backgroundColor: Colors.light.surface, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.light.border },
   agentAvatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#DDE3DE' },
   agentName: { ...Typography.bodyMedium, color: Colors.light.text, fontWeight: '700' },
