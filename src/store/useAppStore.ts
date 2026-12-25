@@ -11,12 +11,14 @@ interface AppState {
   notifications: NotificationItem[];
   messages: Message[];
   preferences: AppPreferences;
-  search: { query: string; mode: 'all' | 'sale' | 'rent'; city: string; propertyType: 'all' | PropertyType };
+  search: { query: string; mode: 'all' | 'sale' | 'rent'; city: string; propertyType: 'all' | PropertyType; maxPrice: number | null };
   signInDemo: (role: Role, overrides?: Partial<Profile>) => void;
   signOut: () => void;
+  updateProfile: (patch: Partial<Pick<Profile, 'fullName' | 'phone' | 'location' | 'bio' | 'company'>>) => void;
   completeOnboarding: () => void;
   toggleFavorite: (propertyId: string) => void;
   addInquiry: (payload: Omit<Inquiry, 'id' | 'createdAt' | 'status'>) => Inquiry;
+  updateInquiryStatus: (id: string, status: Inquiry['status']) => void;
   addAppointment: (payload: Omit<Appointment, 'id' | 'createdAt' | 'status'>) => Appointment;
   updateAppointmentStatus: (id: string, status: Appointment['status']) => void;
   sendMessage: (inquiryId: string, text: string) => Message | null;
@@ -60,7 +62,7 @@ export const useAppStore = create<AppState>((set) => ({
   notifications: mockNotifications,
   messages: mockMessages,
   preferences: defaultPreferences,
-  search: { query: '', mode: 'all', city: 'All locations', propertyType: 'all' },
+  search: { query: '', mode: 'all', city: 'All locations', propertyType: 'all', maxPrice: null },
   signInDemo: (role, overrides) =>
     set({
       session: {
@@ -70,6 +72,25 @@ export const useAppStore = create<AppState>((set) => ({
       },
     }),
   signOut: () => set({ session: { user: null, isAuthenticated: false, hasOnboarded: true } }),
+  updateProfile: (patch) =>
+    set((s) => {
+      const current = s.session.user;
+      if (!current) return s;
+      const nextName = patch.fullName?.trim() || current.fullName;
+      const nextPhone = patch.phone !== undefined ? patch.phone.trim() : current.phone;
+      const nextUser: Profile = {
+        ...current,
+        fullName: nextName,
+        phone: nextPhone,
+        location: patch.location !== undefined ? patch.location.trim() : current.location,
+        bio: patch.bio !== undefined ? patch.bio.trim() : current.bio,
+        company: patch.company !== undefined ? patch.company.trim() : current.company,
+      };
+      const properties = current.role === 'agent'
+        ? s.properties.map((p) => (p.agentId === current.id ? { ...p, agentName: nextName, agentPhone: nextPhone } : p))
+        : s.properties;
+      return { session: { ...s.session, user: nextUser }, properties };
+    }),
   completeOnboarding: () => set((s) => ({ session: { ...s.session, hasOnboarded: true } })),
   toggleFavorite: (propertyId) =>
     set((s) => ({ favorites: s.favorites.includes(propertyId) ? s.favorites.filter((id) => id !== propertyId) : [...s.favorites, propertyId] })),
@@ -82,6 +103,13 @@ export const useAppStore = create<AppState>((set) => ({
     }));
     return inquiry;
   },
+  updateInquiryStatus: (id, status) =>
+    set((s) => {
+      const user = s.session.user;
+      const inquiry = s.inquiries.find((i) => i.id === id);
+      if (!user || !inquiry || (user.id !== inquiry.agentId && user.id !== inquiry.buyerId)) return s;
+      return { inquiries: s.inquiries.map((i) => (i.id === id ? { ...i, status } : i)) };
+    }),
   addAppointment: (payload) => {
     const apt: Appointment = { ...payload, id: newId('apt'), status: 'pending', createdAt: new Date().toISOString() };
     set((s) => ({
@@ -93,9 +121,20 @@ export const useAppStore = create<AppState>((set) => ({
   updateAppointmentStatus: (id, status) =>
     set((s) => {
       const appointment = s.appointments.find((a) => a.id === id);
-      const notifications = appointment && status === 'confirmed'
-        ? [makeNotification(appointment.buyerId, 'Visit confirmed', `${appointment.agentName} confirmed your visit to ${appointment.propertyTitle}.`, 'appointment'), ...s.notifications]
-        : s.notifications;
+      if (!appointment) return s;
+      const actor = s.session.user;
+      let notifications = s.notifications;
+      if (status === 'confirmed') {
+        notifications = [makeNotification(appointment.buyerId, 'Visit confirmed', `${appointment.agentName} confirmed your visit to ${appointment.propertyTitle}.`, 'appointment'), ...s.notifications];
+      } else if (status === 'completed') {
+        notifications = [makeNotification(appointment.buyerId, 'Visit completed', `Your tour of ${appointment.propertyTitle} was marked completed.`, 'appointment'), ...s.notifications];
+      } else if (status === 'cancelled') {
+        const targetId = actor?.id === appointment.buyerId ? appointment.agentId : appointment.buyerId;
+        const body = actor?.id === appointment.buyerId
+          ? `${appointment.buyerName} cancelled their visit request for ${appointment.propertyTitle}.`
+          : `${appointment.agentName} declined your visit request for ${appointment.propertyTitle}.`;
+        notifications = [makeNotification(targetId, 'Visit cancelled', body, 'appointment'), ...s.notifications];
+      }
       return { appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)), notifications };
     }),
   sendMessage: (inquiryId, text) => {
@@ -157,7 +196,7 @@ export const useAppStore = create<AppState>((set) => ({
       appointments: mockAppointments,
       notifications: mockNotifications,
       messages: mockMessages,
-      search: { query: '', mode: 'all', city: 'All locations', propertyType: 'all' },
+      search: { query: '', mode: 'all', city: 'All locations', propertyType: 'all', maxPrice: null },
       session: s.session,
     })),
   setSearch: (patch) => set((s) => ({ search: { ...s.search, ...patch } })),
