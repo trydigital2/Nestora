@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { ChevronRight, Heart, CalendarDays, Settings, Bell, HelpCircle, LogOut, Building2, MessageSquare } from 'lucide-react-native';
+import { ChevronRight, Heart, CalendarDays, Settings, Bell, HelpCircle, LogOut, Building2, MessageSquare, Pencil } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
+import { EditProfileModal } from '@/components/common/EditProfileModal';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
 import { initials } from '@/utils/format';
@@ -10,6 +12,7 @@ import { initials } from '@/utils/format';
 export default function BuyerProfile() {
   const user = useAppStore((s) => s.session.user);
   const signOut = useAppStore((s) => s.signOut);
+  const [editOpen, setEditOpen] = useState(false);
 
   const logout = () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out?', [
@@ -31,6 +34,11 @@ export default function BuyerProfile() {
           <Text style={styles.email}>{user?.email || 'Sign in to personalize Nestora'}</Text>
           <View style={styles.rolePill}><Text style={styles.roleText}>{user?.role || 'buyer'}</Text></View>
         </View>
+        {user ? (
+          <Pressable style={styles.editBtn} accessibilityRole="button" accessibilityLabel="Edit profile" onPress={() => setEditOpen(true)}>
+            <Pencil size={16} color={Colors.light.primary} />
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.group}>
@@ -51,6 +59,7 @@ export default function BuyerProfile() {
         <Text style={styles.logoutText}>Sign out</Text>
       </Pressable>
       <Text style={styles.version}>Nestora v1.0.0 · Demo build</Text>
+      <EditProfileModal visible={editOpen} user={user} onClose={() => setEditOpen(false)} />
     </Screen>
   );
 }
@@ -76,6 +85,7 @@ const styles = StyleSheet.create({
   email: { ...Typography.small, color: Colors.light.textSecondary, marginTop: 2 },
   rolePill: { alignSelf: 'flex-start', marginTop: 8, backgroundColor: '#EDF2EE', paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill },
   roleText: { ...Typography.caption, color: Colors.light.primary, fontWeight: '700', textTransform: 'capitalize' },
+  editBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#EDF2EE', alignItems: 'center', justifyContent: 'center' },
   group: { backgroundColor: Colors.light.surface, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.light.border, marginBottom: Spacing.lg, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingVertical: 14, gap: Spacing.md, borderBottomWidth: 1, borderBottomColor: '#F0F2EF' },
   rowIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#F3F6F4', alignItems: 'center', justifyContent: 'center' },
