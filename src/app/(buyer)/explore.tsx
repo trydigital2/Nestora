@@ -10,15 +10,22 @@ import { PropertyCard } from '@/components/property/PropertyCard';
 import { EmptyState } from '@/components/common/EmptyState';
 
 const types = ['all', 'apartment', 'house', 'villa', 'studio', 'condo', 'townhouse'] as const;
+const budgets = [
+  [null, 'Any'],
+  [5000, 'Under $5k'],
+  [500000, 'Under $500k'],
+  [900000, 'Under $900k'],
+] as const;
 
 export default function Explore() {
   const properties = useAppStore((s) => s.properties);
   const search = useAppStore((s) => s.search);
   const setSearch = useAppStore((s) => s.setSearch);
-  const { query, mode, city, propertyType: type } = search;
+  const { query, mode, city, propertyType: type, maxPrice } = search;
   const [showFilters, setShowFilters] = useState(false);
   const [minBeds, setMinBeds] = useState(0);
   const [sort, setSort] = useState<'newest' | 'price_low' | 'price_high'>('newest');
+  const hasExtraFilters = type !== 'all' || minBeds > 0 || maxPrice !== null;
 
   const cities = useMemo(() => ['All locations', ...Array.from(new Set(properties.filter((p) => p.status === 'approved').map((p) => p.city))).sort()], [properties]);
 
@@ -28,6 +35,7 @@ export default function Explore() {
     if (type !== 'all') list = list.filter((p) => p.propertyType === type);
     if (city !== 'All locations') list = list.filter((p) => p.city === city);
     if (minBeds > 0) list = list.filter((p) => p.bedrooms >= minBeds);
+    if (maxPrice !== null) list = list.filter((p) => p.price <= maxPrice);
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter((p) => [p.title, p.city, p.state, p.address, p.propertyType, p.description].some((v) => v.toLowerCase().includes(q)));
@@ -36,15 +44,16 @@ export default function Explore() {
     if (sort === 'price_low') list = [...list].sort((a, b) => a.price - b.price);
     if (sort === 'price_high') list = [...list].sort((a, b) => b.price - a.price);
     return list;
-  }, [properties, mode, type, city, minBeds, query, sort]);
+  }, [properties, mode, type, city, minBeds, maxPrice, query, sort]);
 
   const applyMode = (m: 'all' | 'sale' | 'rent') => setSearch({ mode: m });
   const applyCity = (value: string) => setSearch({ city: value });
   const applyType = (value: (typeof types)[number]) => setSearch({ propertyType: value });
+  const applyBudget = (value: number | null) => setSearch({ maxPrice: value });
   const clearFilters = () => {
     setMinBeds(0);
     setSort('newest');
-    setSearch({ query: '', mode: 'all', city: 'All locations', propertyType: 'all' });
+    setSearch({ query: '', mode: 'all', city: 'All locations', propertyType: 'all', maxPrice: null });
   };
 
   return (
@@ -70,6 +79,7 @@ export default function Explore() {
             accessibilityState={{ expanded: showFilters }}
           >
             <SlidersHorizontal size={18} color={showFilters ? '#fff' : Colors.light.primary} />
+            {hasExtraFilters && !showFilters ? <View style={styles.filterDot} /> : null}
           </Pressable>
         </View>
 
@@ -124,6 +134,16 @@ export default function Explore() {
               </View>
             </View>
             <View style={styles.filterBlock}>
+              <Text style={styles.filterLabel}>Max budget</Text>
+              <View style={styles.chips}>
+                {budgets.map(([value, label]) => (
+                  <Pressable key={label} onPress={() => applyBudget(value)} accessibilityRole="button" accessibilityState={{ selected: maxPrice === value }} style={[styles.chip, maxPrice === value && styles.chipActive]}>
+                    <Text style={[styles.chipText, maxPrice === value && styles.chipTextActive]}>{label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+            <View style={styles.filterBlock}>
               <Text style={styles.filterLabel}>Sort by</Text>
               <View style={styles.chips}>
                 {([['newest', 'Newest'], ['price_low', 'Price: low'], ['price_high', 'Price: high']] as const).map(([v, l]) => (
@@ -164,6 +184,7 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   filterBtn: { width: 52, height: 52, borderRadius: Radius.md, backgroundColor: '#EDF2EE', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#EDF2EE' },
   filterBtnActive: { backgroundColor: Colors.light.primary, borderColor: Colors.light.primary },
+  filterDot: { position: 'absolute', top: 10, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: Colors.light.accent },
   segment: { flexDirection: 'row', backgroundColor: '#ECEFED', borderRadius: Radius.md, padding: 4 },
   segmentItem: { flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   segmentItemActive: { backgroundColor: Colors.light.surface },

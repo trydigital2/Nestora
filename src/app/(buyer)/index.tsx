@@ -16,11 +16,13 @@ export default function BuyerHome() {
   const user = useAppStore((s) => s.session.user);
   const properties = useAppStore((s) => s.properties);
   const notifications = useAppStore((s) => s.notifications);
+  const search = useAppStore((s) => s.search);
   const setSearch = useAppStore((s) => s.setSearch);
   const [mode, setMode] = useState<'all' | 'sale' | 'rent'>('all');
   const [category, setCategory] = useState('All');
 
   const unread = notifications.filter((n) => n.userId === user?.id && !n.read).length;
+  const activeLocation = search.city === 'All locations' ? (user?.location || 'All locations') : search.city;
 
   const filtered = useMemo(() => properties.filter((p) => {
     if (mode !== 'all' && p.listingType !== mode) return false;
@@ -57,7 +59,11 @@ export default function BuyerHome() {
           <View>
             <Text style={styles.greeting}>Good to see you</Text>
             <Text style={styles.name}>{user?.fullName?.split(' ')[0] || 'there'}</Text>
-            <View style={styles.locationRow}><MapPin size={14} color={Colors.light.textSecondary} /><Text style={styles.location}>San Francisco, CA</Text><ChevronDown size={14} color={Colors.light.textSecondary} /></View>
+            <Pressable style={styles.locationRow} onPress={openExplore} accessibilityRole="button" accessibilityLabel={`Filter location, currently ${activeLocation}`}>
+              <MapPin size={14} color={Colors.light.textSecondary} />
+              <Text style={styles.location}>{activeLocation}</Text>
+              <ChevronDown size={14} color={Colors.light.textSecondary} />
+            </Pressable>
           </View>
           <IconBadge onPress={() => router.push('/(buyer)/notifications' as import('expo-router').Href)} accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
             <Bell size={20} color={Colors.light.primary} />
